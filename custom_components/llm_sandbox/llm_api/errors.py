@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util.json import JsonObjectType
-import voluptuous as vol
+import probatio as vol
 
 from ..types import ActionRecord, TranslationPlaceholders
 

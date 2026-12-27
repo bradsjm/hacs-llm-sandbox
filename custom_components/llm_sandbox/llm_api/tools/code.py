@@ -14,7 +14,7 @@ from typing import Any, cast, final, override
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import llm
 from homeassistant.util.json import JsonObjectType
-import voluptuous as vol
+import probatio as vol
 
 from ...const import TOOL_EXECUTE_HOME_CODE
 from ...runtime import SandboxRuntime

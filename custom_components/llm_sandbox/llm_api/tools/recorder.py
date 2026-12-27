@@ -11,7 +11,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import llm, selector
 from homeassistant.util import dt as dt_util
 from homeassistant.util.json import JsonObjectType
-import voluptuous as vol
+import probatio as vol
 
 from ...const import (
     DEFAULT_HISTORY_WINDOW_HOURS,
@@ -441,7 +441,7 @@ class _RecorderTool(llm.Tool):
             return recorder_error_envelope(*mapped)
 
     def _normalize_args(self, args: Mapping[str, object]) -> dict[str, object]:
-        """Normalize tool-specific input aliases before voluptuous validation."""
+        """Normalize tool-specific input aliases before probatio validation."""
         # Drop empty/null optional values so they behave as if omitted (Postel's
         # law) before the schema validates them.
         return _omit_empty_optional_args(

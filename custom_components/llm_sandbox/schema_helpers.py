@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from homeassistant.helpers.typing import VolDictType
-import voluptuous as vol
+import probatio as vol
 
 
 def section_defaults(section_schema: VolDictType) -> dict[str, Any]:
@@ -12,7 +12,7 @@ def section_defaults(section_schema: VolDictType) -> dict[str, Any]:
     defaults: dict[str, Any] = {}
     for key in section_schema:
         key_default = getattr(key, "default", vol.Undefined)
-        # Only string-backed voluptuous markers map cleanly to HA section data.
+        # Only string-backed probatio markers map cleanly to HA section data.
         if isinstance(key, vol.Marker) and isinstance(key.schema, str) and not isinstance(key_default, vol.Undefined):
             defaults[key.schema] = key_default()
     return defaults

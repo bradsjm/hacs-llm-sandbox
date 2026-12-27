@@ -12,7 +12,7 @@ from typing import Any, cast
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceNotSupported
 from homeassistant.util.json import JsonValueType
-import voluptuous as vol
+import probatio as vol
 
 from ...runtime import SandboxSettings
 from ...snapshot.models import HomeSnapshot, ServiceFieldFilter, ServiceSchemaBrief
@@ -492,7 +492,7 @@ class SafeServiceRegistry:
             return HelperExecutionError(
                 "services.async_call",
                 "service_data_invalid",
-                {"domain": domain, "service": service, "reason": _voluptuous_reason(err)},
+                {"domain": domain, "service": service, "reason": _probatio_reason(err)},
             )
         if isinstance(err, ServiceNotSupported):
             return HelperExecutionError(
@@ -968,16 +968,16 @@ def _bounded_action_response(response: JsonValueType) -> tuple[JsonValueType, di
 def _service_call_failure_message(err: Exception, domain: str, service: str, key: str) -> str:
     """Return an LLM-facing live service failure message for an action record."""
     if key == "service_data_invalid":
-        return f"Service '{domain}.{service}' exists, but service_data failed validation: {_voluptuous_reason(err)}."
+        return f"Service '{domain}.{service}' exists, but service_data failed validation: {_probatio_reason(err)}."
     if key == "service_target_not_supported":
         return f"Service '{domain}.{service}' is not supported for the requested target."
     return f"Service '{domain}.{service}' failed validation or execution: {err.__class__.__name__}."
 
 
-def _voluptuous_reason(err: Exception) -> str:
-    """Return a compact voluptuous validation reason without service-name guidance."""
+def _probatio_reason(err: Exception) -> str:
+    """Return a compact probatio validation reason without service-name guidance."""
     if isinstance(err, vol.MultipleInvalid) and err.errors:
-        return "; ".join(_voluptuous_reason(item) for item in err.errors)
+        return "; ".join(_probatio_reason(item) for item in err.errors)
     if isinstance(err, vol.Invalid):
         path = ".".join(str(part) for part in err.path if part is not None)
         reason = str(err.msg or err)

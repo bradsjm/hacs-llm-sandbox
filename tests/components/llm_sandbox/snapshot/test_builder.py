@@ -20,9 +20,9 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers.service import async_set_service_schema
+import probatio as vol
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-import voluptuous as vol
+from pytest_homeassistant.common import MockConfigEntry
 
 DEFAULT_PRODUCT_SCOPE = SnapshotScope(
     assistant="conversation",

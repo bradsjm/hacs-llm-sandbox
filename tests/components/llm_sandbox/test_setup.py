@@ -21,9 +21,9 @@ from custom_components.llm_sandbox.llm_api.data.energy import (
 )
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import llm
+from probatio import to_openapi
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from voluptuous_openapi import convert
+from pytest_homeassistant.common import MockConfigEntry
 
 
 async def test_setup_assigns_runtime_data(
@@ -76,7 +76,7 @@ async def test_api_instance_exposes_automation_schema(hass: HomeAssistant) -> No
 
     assert api_instance.custom_serializer is llm.selector_serializer
     automation_tool = next(tool for tool in api_instance.tools if tool.name == TOOL_GET_AUTOMATION)
-    automation_schema = convert(
+    automation_schema = to_openapi(
         automation_tool.parameters,
         custom_serializer=api_instance.custom_serializer,
     )

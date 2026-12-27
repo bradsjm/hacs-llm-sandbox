@@ -106,7 +106,7 @@ def _build_snapshot(
     labels: dict[str, SafeLabelEntry] = {}
     indexes = _empty_indexes()
     live_visible_entities: dict[str, er.RegistryEntry] = {}
-    live_selected_devices: dict[str, dr.DeviceEntry] = {}
+    live_selected_devices: dict[str, dr.AnyDeviceEntry] = {}
     live_selected_areas: dict[str, ar.AreaEntry] = {}
 
     if flavor != "vision":
@@ -442,7 +442,7 @@ def _effective_area_id(entry: SafeRegistryEntry, device: SafeDeviceEntry | None)
 def _safe_state(
     state: State,
     entry: er.RegistryEntry | None = None,
-    device: dr.DeviceEntry | None = None,
+    device: dr.AnyDeviceEntry | None = None,
     areas: Mapping[str, ar.AreaEntry] | None = None,
 ) -> SafeState:
     """Convert a live HA state into a frozen safe state record."""
@@ -502,26 +502,28 @@ def _safe_entity(entry: er.RegistryEntry) -> SafeRegistryEntry:
     )
 
 
-def _safe_device(device: dr.DeviceEntry) -> SafeDeviceEntry:
+def _safe_device(device: dr.AnyDeviceEntry) -> SafeDeviceEntry:
     """Convert a live device registry entry into a frozen safe record."""
+    # Child devices have their own identity but no hardware or connection fields.
+    hardware = device if isinstance(device, dr.DeviceEntry) else None
     return SafeDeviceEntry(
         id=device.id,
         name=device.name,
         name_by_user=device.name_by_user,
-        manufacturer=device.manufacturer,
-        model=device.model,
-        model_id=device.model_id,
-        sw_version=device.sw_version,
-        hw_version=device.hw_version,
-        serial_number=device.serial_number,
+        manufacturer=hardware.manufacturer if hardware else None,
+        model=hardware.model if hardware else None,
+        model_id=hardware.model_id if hardware else None,
+        sw_version=hardware.sw_version if hardware else None,
+        hw_version=hardware.hw_version if hardware else None,
+        serial_number=hardware.serial_number if hardware else None,
         area_id=device.area_id,
         labels=tuple(sorted(device.labels)),
         identifiers=tuple(tuple(ident) for ident in sorted(device.identifiers)),
-        connections=tuple(tuple(conn) for conn in sorted(device.connections)),
-        configuration_url=device.configuration_url,
-        entry_type=_enum_value(device.entry_type),
+        connections=tuple(tuple(conn) for conn in sorted(hardware.connections)) if hardware else (),
+        configuration_url=hardware.configuration_url if hardware else None,
+        entry_type=_enum_value(hardware.entry_type) if hardware else None,
         config_entries=tuple(sorted(device.config_entries)),
-        via_device_id=device.via_device_id,
+        via_device_id=hardware.via_device_id if hardware else None,
         disabled_by=_enum_value(device.disabled_by),
     )
 

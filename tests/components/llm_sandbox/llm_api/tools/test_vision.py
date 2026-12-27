@@ -16,7 +16,7 @@ from homeassistant.helpers import llm
 from homeassistant.util.json import JsonObjectType
 from PIL import Image as PILImage
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 
 async def test_get_camera_image_returns_multimodal_envelope(

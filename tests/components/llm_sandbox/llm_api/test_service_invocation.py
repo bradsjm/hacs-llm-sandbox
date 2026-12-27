@@ -48,8 +48,8 @@ from custom_components.llm_sandbox.snapshot.models import (
 from custom_components.llm_sandbox.types import ActionRecord, ProposedAction
 from homeassistant.core import Context, SupportsResponse
 from homeassistant.exceptions import ServiceNotSupported
+import probatio as vol
 import pytest
-import voluptuous as vol
 
 LIGHT_TURN_ON_BRIEF: ServiceSchemaBrief = {
     "fields": (
@@ -357,7 +357,7 @@ async def test_service_validation_error_uses_translation_key_and_message() -> No
     assert _action_keys(payload) == ["invalid_light_target"]
 
 
-async def test_voluptuous_invalid_is_service_data_invalid_action_error() -> None:
+async def test_probatio_invalid_is_service_data_invalid_action_error() -> None:
     """Schema failures without HA translation metadata are not reported as missing services."""
     harness = _service_harness(invoker=RecordingInvoker(errors=[vol.Invalid("bad value")]))
 

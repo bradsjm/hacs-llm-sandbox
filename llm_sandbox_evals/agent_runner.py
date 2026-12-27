@@ -37,6 +37,7 @@ from custom_components.llm_sandbox.llm_api.tools.recorder import (
 )
 from homeassistant.helpers import llm
 from homeassistant.util.json import JsonObjectType
+from probatio import to_openapi
 from pydantic_ai import Agent, RunContext, Tool
 from pydantic_ai.messages import (
     ModelMessage,
@@ -48,7 +49,6 @@ from pydantic_ai.messages import (
 from pydantic_ai.models import Model, infer_model
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, DeltaToolCalls, FunctionModel
 from pydantic_ai.settings import ModelSettings
-from voluptuous_openapi import convert
 
 from llm_sandbox_evals.runtime import EvalRuntime
 
@@ -99,7 +99,7 @@ def build_agent_tools(runtime: EvalRuntime) -> list[Tool[EvalRuntime]]:
 
 def _make_automation_tool(tool: GetAutomationTool, description: str) -> Tool[EvalRuntime]:
     """Return a Pydantic AI tool backed by the production automation query core."""
-    json_schema = convert(tool.parameters, custom_serializer=llm.selector_serializer)
+    json_schema = to_openapi(tool.parameters, custom_serializer=llm.selector_serializer)
 
     async def execute(ctx: RunContext[EvalRuntime], **kwargs: object) -> JsonObjectType:
         _notify_tool_boundary(ctx.deps, tool.name, started=True)
@@ -124,7 +124,7 @@ def _make_recorder_tool(
     tool: GetHistoryTool | GetStatisticsTool | GetLogbookTool, description: str
 ) -> Tool[EvalRuntime]:
     """Return one pydantic-ai Tool backed by _RecorderTool.run_query."""
-    json_schema = convert(tool.parameters, custom_serializer=llm.selector_serializer)
+    json_schema = to_openapi(tool.parameters, custom_serializer=llm.selector_serializer)
 
     async def execute(ctx: RunContext[EvalRuntime], **kwargs: object) -> JsonObjectType:
         _notify_tool_boundary(ctx.deps, tool.name, started=True)
@@ -147,7 +147,7 @@ def _make_recorder_tool(
 
 def _make_energy_tool(tool: GetEnergyTool, description: str) -> Tool[EvalRuntime]:
     """Return a Pydantic AI tool backed by the shared Energy query core."""
-    json_schema = convert(tool.parameters, custom_serializer=llm.selector_serializer)
+    json_schema = to_openapi(tool.parameters, custom_serializer=llm.selector_serializer)
 
     async def execute(ctx: RunContext[EvalRuntime], **kwargs: object) -> JsonObjectType:
         _notify_tool_boundary(ctx.deps, tool.name, started=True)
@@ -171,7 +171,7 @@ def _make_energy_tool(tool: GetEnergyTool, description: str) -> Tool[EvalRuntime
 
 def _make_code_tool(tool: ExecuteHomeCodeTool, description: str) -> Tool[EvalRuntime]:
     """Return one pydantic-ai Tool backed by ExecuteHomeCodeTool.run_execute."""
-    json_schema = convert(tool.parameters, custom_serializer=llm.selector_serializer)
+    json_schema = to_openapi(tool.parameters, custom_serializer=llm.selector_serializer)
 
     async def execute(ctx: RunContext[EvalRuntime], **kwargs: object) -> JsonObjectType:
         _notify_tool_boundary(ctx.deps, tool.name, started=True)
@@ -180,7 +180,7 @@ def _make_code_tool(tool: ExecuteHomeCodeTool, description: str) -> Tool[EvalRun
             if validation.error is not None:
                 return validation.error
             runtime = ctx.deps.runtime_context_factory()
-            llm_context = llm.LLMContext("test", None, "en", None, None)
+            llm_context = llm.LLMContext("test", None, "en", ctx.deps.settings.scope.assistant, None)
             return await tool.run_execute(ctx.deps.snapshot, validation.data, llm_context, runtime)
         finally:
             _notify_tool_boundary(ctx.deps, tool.name, started=False)

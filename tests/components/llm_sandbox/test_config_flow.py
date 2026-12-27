@@ -33,9 +33,9 @@ from custom_components.llm_sandbox.snapshot import SnapshotScope
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import InvalidData
+import probatio as vol
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-import voluptuous as vol
+from pytest_homeassistant.common import MockConfigEntry
 
 
 def _schema_default(result: ConfigFlowResult, field: str) -> object:
@@ -44,8 +44,8 @@ def _schema_default(result: ConfigFlowResult, field: str) -> object:
     schema = data_schema.schema
     assert isinstance(schema, Mapping)
     for marker in schema:
-        if isinstance(marker, vol.Marker) and marker.schema == field:
-            default = marker.default  # type: ignore[attr-defined]
+        if isinstance(marker, (vol.Required, vol.Optional)) and marker.schema == field:
+            default = marker.default
             assert isinstance(default, object)
             return default() if callable(default) else default
     raise AssertionError(field)

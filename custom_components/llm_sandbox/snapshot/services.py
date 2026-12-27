@@ -4,7 +4,7 @@ from collections.abc import Mapping
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.service import async_get_cached_service_description
-import voluptuous as vol
+import probatio as vol
 
 from .models import (
     ServiceFieldBrief,
@@ -194,7 +194,7 @@ def _service_target_brief(
 
 
 def _service_field_name_and_required(key: object) -> tuple[str | None, bool]:
-    """Extract a service field name and required flag from a voluptuous key."""
+    """Extract a service field name and required flag from a probatio key."""
     if isinstance(key, vol.Required):
         name = key.schema
         required = True
@@ -212,7 +212,7 @@ def _service_field_name_and_required(key: object) -> tuple[str | None, bool]:
 
 
 def _service_type_hint(validator: object, depth: int = 0) -> str | None:
-    """Derive a coarse JSON-safe type hint from a voluptuous validator."""
+    """Derive a coarse JSON-safe type hint from a probatio validator."""
     if depth > 4:
         return None
     primitive_hint = _primitive_type_hint(validator)

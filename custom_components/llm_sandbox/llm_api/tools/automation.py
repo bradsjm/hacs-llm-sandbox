@@ -28,7 +28,7 @@ from homeassistant.helpers import llm, selector
 from homeassistant.helpers.recorder import DATA_INSTANCE
 from homeassistant.util import dt as dt_util
 from homeassistant.util.json import JsonObjectType
-import voluptuous as vol
+import probatio as vol
 
 from ...const import (
     DEFAULT_LOGBOOK_WINDOW_HOURS,

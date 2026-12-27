@@ -18,7 +18,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 from homeassistant.helpers.typing import VolDictType
-import voluptuous as vol
+import probatio as vol
 
 from .const import (
     CONF_ACTION_DOMAINS,

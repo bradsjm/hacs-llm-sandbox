@@ -12,12 +12,13 @@ from custom_components.llm_sandbox.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 
-@pytest.fixture(autouse=True)
-def _auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Enable custom integration discovery for every test in this package."""
+@pytest.fixture
+def hass_config_dir(hass_tmp_config_dir: str) -> str:
+    """Give Recorder an isolated writable database directory for each test."""
+    return hass_tmp_config_dir
 
 
 @pytest.fixture

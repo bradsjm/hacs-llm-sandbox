@@ -11,8 +11,8 @@ from llm_sandbox_evals.prompts import candidate_prompt_sizes, load_candidates
 from llm_sandbox_evals.runtime import build_eval_runtime
 from llm_sandbox_evals.schema import EvalCase, RequestVariant, RequiredAction
 from llm_sandbox_evals.tools import EVAL_SCOPE, apply_scope
+from probatio import to_openapi
 import pytest
-from voluptuous_openapi import convert
 
 
 def test_load_candidates_accepts_profile_candidate() -> None:
@@ -98,7 +98,7 @@ def test_load_candidates_rejects_unknown_profile() -> None:
 
 
 def test_get_history_function_schema_exposes_aggregate_filters() -> None:
-    parameters = convert(
+    parameters = to_openapi(
         GetHistoryTool("eval").parameters,
         custom_serializer=llm.selector_serializer,
     )

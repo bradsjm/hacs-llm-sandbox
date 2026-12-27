@@ -17,7 +17,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.network import get_url
 from homeassistant.util.json import JsonObjectType
 from PIL import Image
-import voluptuous as vol
+import probatio as vol
 
 from ...const import (
     DEFAULT_IMAGE_TARGET_WIDTH,

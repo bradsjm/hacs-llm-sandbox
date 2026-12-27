@@ -11,7 +11,7 @@ from typing import cast
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-import voluptuous as vol
+import probatio as vol
 
 from ...const import DOMAIN
 from ...runtime import SandboxConfigEntry, SandboxRuntime
@@ -45,7 +45,7 @@ def _omit_empty_optional_args(
     empty_string_keys: frozenset[str] = frozenset(),
     empty_list_keys: frozenset[str] = frozenset(),
 ) -> dict[str, object]:
-    """Omit empty/null optional arguments before voluptuous validation.
+    """Omit empty/null optional arguments before probatio validation.
 
     Implements Postel's law for LLM tool inputs: a null, empty-string, or
     empty-list optional value is dropped as if never sent, so the schema

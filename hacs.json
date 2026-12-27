@@ -1,6 +1,6 @@
 {
   "name": "Assist Agent Sandbox",
   "render_readme": true,
-  "homeassistant": "2026.6.4",
+  "homeassistant": "2026.12.3",
   "hacs": "2.0.0"
 }

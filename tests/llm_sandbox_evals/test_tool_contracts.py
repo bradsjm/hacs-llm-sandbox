@@ -18,13 +18,13 @@ from llm_sandbox_evals.prompts import baseline_candidate
 from llm_sandbox_evals.runtime import build_eval_runtime, build_fixture_recorder_source
 from llm_sandbox_evals.schema import EvalCase, RequestVariant, RequiredAction
 from llm_sandbox_evals.tools import EVAL_SCOPE, apply_scope
-from voluptuous_openapi import convert
+from probatio import to_openapi
 
 
 def _provider_schema(tool: llm.Tool) -> dict[str, object]:
     return cast(
         dict[str, object],
-        convert(tool.parameters, custom_serializer=llm.selector_serializer),
+        to_openapi(tool.parameters, custom_serializer=llm.selector_serializer),
     )
 
 
