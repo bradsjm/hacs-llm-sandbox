@@ -184,7 +184,7 @@ def enumerate_for_context(snapshot: HomeSnapshot, ctx: FailureContext) -> tuple[
     )
 
     # Entity-reading/history/image failures suggest visible entities from the requested domain.
-    if ctx.intent in {Intent.READ_STATE, Intent.QUERY_HISTORY, Intent.CAPTURE_IMAGE}:
+    if ctx.intent in {Intent.READ_STATE, Intent.QUERY_HISTORY}:
         return entity_candidates(snapshot, ctx.domain)
     # Service-name failures suggest services, while selector failures suggest target entities.
     if ctx.intent == Intent.CALL_SERVICE:
@@ -279,7 +279,6 @@ def _allows_token_typos(ctx: FailureContext) -> bool:
         Intent.READ_STATE,
         Intent.RESOLVE_SELECTOR,
         Intent.QUERY_HISTORY,
-        Intent.CAPTURE_IMAGE,
         Intent.CALL_SERVICE,
         Intent.CODE_NAME,
     }

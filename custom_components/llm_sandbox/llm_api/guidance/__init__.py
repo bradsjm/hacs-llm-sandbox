@@ -91,7 +91,7 @@ def _uses_entity_resolution_fast_path(ctx: FailureContext) -> bool:
         return False
     if ctx.intent == Intent.RESOLVE_SELECTOR:
         return ctx.selector in {"", "entity_id"}
-    return ctx.intent in {Intent.READ_STATE, Intent.QUERY_HISTORY, Intent.CAPTURE_IMAGE}
+    return ctx.intent in {Intent.READ_STATE, Intent.QUERY_HISTORY}
 
 
 def _payload_candidate(candidate: CandidateDict, match: Match) -> Candidate:

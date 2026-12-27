@@ -89,17 +89,21 @@ def _build_snapshot(
     label_registry = lr.async_get(hass)
 
     live_visible_entities = {
-        entity_id: entry for entity_id in visible if (entry := live_entities.get(entity_id)) is not None
+        entity_id: live_entry for entity_id in visible if (live_entry := live_entities.get(entity_id)) is not None
     }
     device_ids: set[str] = {entry.device_id for entry in live_visible_entities.values() if entry.device_id}
     # Force-include the initiating device so snapshot-based location works.
     if anchor_device_id is not None:
         device_ids.add(anchor_device_id)
-    live_selected_devices = {
-        device_id: device for device_id in device_ids if (device := device_registry.async_get(device_id)) is not None
+    # Freeze effective child areas without adding otherwise invisible parents to the snapshot.
+    devices = {
+        device_id: _safe_device(hass, live_device)
+        for device_id in device_ids
+        if (live_device := device_registry.async_get(device_id)) is not None
     }
 
-    area_ids: set[str] = {device.area_id for device in live_selected_devices.values() if device.area_id}
+    # Include areas inherited through device relationships and explicit entity overrides.
+    area_ids: set[str] = {device.area_id for device in devices.values() if device.area_id}
     area_ids.update(entry.area_id for entry in live_visible_entities.values() if entry.area_id)
     live_selected_areas = {area.id: area for area in area_registry.async_list_areas() if area.id in area_ids}
 
@@ -109,7 +113,6 @@ def _build_snapshot(
     }
 
     entities = {entity_id: _safe_entity(entry) for entity_id, entry in live_visible_entities.items()}
-    devices = {device_id: _safe_device(device) for device_id, device in live_selected_devices.items()}
     areas = {area_id: _safe_area(area) for area_id, area in live_selected_areas.items()}
     floors = {floor_id: _safe_floor(floor) for floor_id, floor in live_selected_floors.items()}
     indexes = _build_indexes(entities, devices, areas)
@@ -119,10 +122,10 @@ def _build_snapshot(
         labels = {label.label_id: _safe_label(label) for label in label_registry.async_list_labels()}
     else:
         label_ids: set[str] = set()
-        for entry in live_visible_entities.values():
-            label_ids.update(entry.labels)
-        for device in live_selected_devices.values():
-            label_ids.update(device.labels)
+        for entity in entities.values():
+            label_ids.update(entity.labels)
+        for selected_device in devices.values():
+            label_ids.update(selected_device.labels)
         labels = {
             label.label_id: _safe_label(label)
             for label in label_registry.async_list_labels()
@@ -131,11 +134,12 @@ def _build_snapshot(
 
     states: dict[str, SafeState] = {}
     for state in visible_states:
-        live_entry = live_visible_entities.get(state.entity_id)
-        live_device = None
-        if live_entry is not None and live_entry.device_id is not None:
-            live_device = live_selected_devices.get(live_entry.device_id)
-        states[state.entity_id] = _safe_state(state, live_entry, live_device, live_selected_areas)
+        # Use the same frozen joins as the area and floor indexes.
+        entry = entities.get(state.entity_id)
+        # Only linked entities can inherit a device location.
+        device = devices.get(entry.device_id) if entry and entry.device_id else None
+        # Copy the state with the effective location at snapshot time.
+        states[state.entity_id] = _safe_state(state, entry, device, areas)
 
     # Recorder queries need neither categories nor service metadata.
     if full:
@@ -399,9 +403,9 @@ def _effective_area_id(entry: SafeRegistryEntry, device: SafeDeviceEntry | None)
 
 def _safe_state(
     state: State,
-    entry: er.RegistryEntry | None = None,
-    device: dr.AnyDeviceEntry | None = None,
-    areas: Mapping[str, ar.AreaEntry] | None = None,
+    entry: SafeRegistryEntry | None,
+    device: SafeDeviceEntry | None,
+    areas: Mapping[str, SafeAreaEntry],
 ) -> SafeState:
     """Convert a live HA state into a frozen safe state record."""
     context = state.context
@@ -410,8 +414,10 @@ def _safe_state(
         parent_id=context.parent_id if context else None,
         user_id=context.user_id if context else None,
     )
-    area_id = entry.area_id or (device.area_id if device is not None else None) if entry is not None else None
-    area = areas.get(area_id) if areas is not None and area_id is not None else None
+    # An entity override takes precedence over its device's effective area.
+    area_id = _effective_area_id(entry, device) if entry is not None else None
+    # Read the floor only from a selected area.
+    area = areas.get(area_id) if area_id is not None else None
     return SafeState(
         entity_id=state.entity_id,
         domain=state.domain,
@@ -460,7 +466,7 @@ def _safe_entity(entry: er.RegistryEntry) -> SafeRegistryEntry:
     )
 
 
-def _safe_device(device: dr.AnyDeviceEntry) -> SafeDeviceEntry:
+def _safe_device(hass: HomeAssistant, device: dr.AnyDeviceEntry) -> SafeDeviceEntry:
     """Convert a live device registry entry into a frozen safe record."""
     # Child devices have their own identity but no hardware or connection fields.
     hardware = device if isinstance(device, dr.DeviceEntry) else None
@@ -474,7 +480,7 @@ def _safe_device(device: dr.AnyDeviceEntry) -> SafeDeviceEntry:
         sw_version=hardware.sw_version if hardware else None,
         hw_version=hardware.hw_version if hardware else None,
         serial_number=hardware.serial_number if hardware else None,
-        area_id=device.area_id,
+        area_id=dr.async_get_effective_area_id(hass, device),
         labels=tuple(sorted(device.labels)),
         identifiers=tuple(tuple(ident) for ident in sorted(device.identifiers)),
         connections=tuple(tuple(conn) for conn in sorted(hardware.connections)) if hardware else (),

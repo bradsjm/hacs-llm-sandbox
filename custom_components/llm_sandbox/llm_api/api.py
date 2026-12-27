@@ -153,7 +153,8 @@ def _request_location_prompt(hass: HomeAssistant, device_id: str | None) -> str 
     floor_registry = fr.async_get(hass)
 
     device = device_registry.async_get(device_id)
-    area_id = device.area_id if device is not None else None
+    # Use the same inherited area as the frozen initiating device.
+    area_id = dr.async_get_effective_area_id(hass, device) if device is not None else None
     area = area_registry.async_get_area(area_id) if area_id is not None else None
     floor_id = area.floor_id if area is not None else None
     floor = floor_registry.async_get_floor(floor_id) if floor_id is not None else None

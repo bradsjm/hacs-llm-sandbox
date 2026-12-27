@@ -15,7 +15,6 @@ class Intent(StrEnum):
     QUERY_HISTORY = "query_history"
     SQL_TABLE = "sql_table"
     SQL_COLUMN = "sql_column"
-    CAPTURE_IMAGE = "capture_image"
     CODE_NAME = "code_name"
     CODE_ATTRIBUTE = "code_attribute"
 
