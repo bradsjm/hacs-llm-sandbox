@@ -29,7 +29,6 @@ def test_load_candidates_accepts_profile_candidate() -> None:
         get_statistics_description="Candidate statistics capability. Extra detail.",
         get_energy_description="Candidate Energy capability. Extra detail.",
         get_logbook_description="Candidate logbook capability. Extra detail.",
-        get_automation_description="Candidate automation capability. Extra detail.",
     )
     case = EvalCase(
         id="candidate-tool-descriptions",
@@ -57,7 +56,6 @@ def test_load_candidates_accepts_profile_candidate() -> None:
         "get_statistics": candidate.get_statistics_description,
         "get_energy": candidate.get_energy_description,
         "get_logbook": candidate.get_logbook_description,
-        "get_automation": candidate.get_automation_description,
     }
     assert "No visible entities expose long-term statistics" not in prompt
 

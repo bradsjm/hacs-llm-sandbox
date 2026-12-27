@@ -38,18 +38,6 @@
     "analytics_unknown_op": {
       "message": "Unsupported analytics operation {op}."
     },
-    "authorization_denied": {
-      "message": "The requesting Home Assistant user is not authorized for this automation data."
-    },
-    "automation_content_unavailable": {
-      "message": "Complete automation content is unavailable in this Home Assistant version."
-    },
-    "automation_unavailable": {
-      "message": "The Home Assistant automation component is not available."
-    },
-    "capture_failed": {
-      "message": "Unable to capture image from {entity_id}."
-    },
     "config_entry_not_loaded": {
       "message": "Assist Sandbox config entry {config_entry_id} is not loaded."
     },
@@ -70,9 +58,6 @@
     },
     "entity_not_visible": {
       "message": "Entity {entity_id} is not available."
-    },
-    "image_too_large": {
-      "message": "Captured image from {entity_id} exceeds the size budget."
     },
     "invalid_cursor": {
       "message": "The pagination cursor is invalid or expired."
@@ -157,9 +142,6 @@
     },
     "unknown_config_entry": {
       "message": "Unknown or unloaded Assist Sandbox config entry: {config_entry_id}."
-    },
-    "unsupported_image_domain": {
-      "message": "Entity {entity_id} is not a camera or image entity."
     }
   },
   "options": {

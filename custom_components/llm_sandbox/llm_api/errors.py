@@ -311,13 +311,6 @@ _TOOL_ERROR_MESSAGES: dict[str, _ToolErrorMessageBuilder] = {
         "Recorder-backed history/statistics/logbook/Energy queries require the recorder integration."
     ),
     "logbook_unavailable": lambda _p: "get_logbook requires the logbook integration.",
-    "authorization_denied": lambda _p: (
-        "The requesting Home Assistant user is not authorized for this automation data."
-    ),
-    "automation_unavailable": lambda _p: "The Home Assistant automation component is not available.",
-    "automation_content_unavailable": lambda _p: (
-        "Complete automation content is unavailable in this Home Assistant version."
-    ),
     "query_failed": lambda p: (
         f"Recorder query failed: {p.get('error')}." if p.get("error") else "Recorder query failed."
     ),
@@ -333,14 +326,6 @@ _TOOL_ERROR_MESSAGES: dict[str, _ToolErrorMessageBuilder] = {
     ),
     "analytics_bad_bucket": lambda p: (
         f"Analytics bucket '{p.get('bucket', 'unknown')}' is invalid. Examples: {p.get('examples', '15m, 1h, 1d')}."
-    ),
-    "capture_failed": lambda p: (
-        f"Capture failed for {p.get('entity_id', 'the requested entity')}: {p.get('error')}."
-        if p.get("error")
-        else f"Capture failed for {p.get('entity_id', 'the requested entity')}."
-    ),
-    "image_too_large": lambda p: (
-        f"Captured image for {p.get('entity_id', 'the requested entity')} exceeds {p.get('max_bytes', 'the byte budget')} bytes at target_width {p.get('target_width', 'the requested width')}; retry with a smaller target_width."
     ),
     "sql_too_long": lambda p: f"Shorten the SQL query to {p.get('max_length', 'the allowed')} characters or less.",
     "sql_timeout": lambda _p: "SQL query timed out; narrow the query before retrying.",

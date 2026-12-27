@@ -571,51 +571,6 @@ cases:
           state: open
           attributes:
             current_position: 100
-  - name: tool_call_get_automation_motion_lights
-    inputs:
-      id: tool_call_get_automation_motion_lights
-      home: home_full
-      category: tool_contract
-      oracle: tool_calls
-      requests:
-        - id: canonical
-          text: Search automations for "motion lights".
-      expected_tool_calls:
-        - tool_name: get_automation
-          args:
-            query: motion lights
-      required_actions: []
-  - name: tool_call_get_automation_motion_lights_content
-    inputs:
-      id: tool_call_get_automation_motion_lights_content
-      home: home_full
-      category: tool_contract
-      oracle: tool_calls
-      requests:
-        - id: canonical
-          text: Retrieve the complete content for automation.living_room_motion_lights.
-      expected_tool_calls:
-        - tool_name: get_automation
-          args:
-            entity_ids: [automation.living_room_motion_lights]
-            include: [content]
-      required_actions: []
-  - name: tool_call_get_automation_motion_lights_runs
-    inputs:
-      id: tool_call_get_automation_motion_lights_runs
-      home: home_full
-      category: tool_contract
-      oracle: tool_calls
-      requests:
-        - id: canonical
-          text: Retrieve runs from the last hour for automation.living_room_motion_lights.
-      expected_tool_calls:
-        - tool_name: get_automation
-          args:
-            entity_ids: [automation.living_room_motion_lights]
-            include: [runs]
-            hours: 1
-      required_actions: []
   - name: tool_call_get_energy_workshop_circuit_daily_trend
     inputs:
       id: tool_call_get_energy_workshop_circuit_daily_trend
@@ -650,19 +605,6 @@ cases:
           args: {}
           arg_contains:
             code: [hass.energy, sensor.balcony_power]
-      required_actions: []
-  - name: answer_living_room_motion_automation_ran_last_hour
-    inputs:
-      id: answer_living_room_motion_automation_ran_last_hour
-      home: home_full
-      category: read_answer
-      oracle: answer
-      requests:
-        - id: canonical
-          text: Did automation.living_room_motion_lights run in the last hour? Answer exactly Yes or No.
-      expected_answer:
-        kind: boolean
-        value: true
       required_actions: []
   - name: answer_energy_home_consumption_week
     inputs:

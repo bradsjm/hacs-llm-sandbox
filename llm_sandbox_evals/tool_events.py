@@ -17,6 +17,5 @@ def tool_succeeded(event: ToolEvent) -> bool:
         "get_statistics": {"statistics", "summary"},
         "get_energy": {"summary", "sources", "devices", "forecast", "carbon"},
         "get_logbook": {"entries"},
-        "get_automation": {"automations"},
     }.get(event.tool_name)
     return expected_keys is not None and not expected_keys.isdisjoint(event.output)

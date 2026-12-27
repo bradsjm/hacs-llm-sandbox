@@ -8,7 +8,6 @@ from custom_components.llm_sandbox.snapshot import (
     SnapshotScope,
     build_recorder_snapshot,
     build_snapshot,
-    build_vision_snapshot,
 )
 from homeassistant.components.homeassistant.const import DATA_EXPOSED_ENTITIES
 from homeassistant.components.homeassistant.exposed_entities import ExposedEntities, async_expose_entity
@@ -60,6 +59,7 @@ def _add_entity(
         "test",
         unique_id,
         suggested_object_id=object_id,
+        original_name=object_id,
         device_id=device_id,
         entity_category=entity_category,
         disabled_by=disabled_by,
@@ -255,6 +255,7 @@ async def test_snapshot_effective_area_index_uses_entity_override_then_device(ha
         "test",
         "override_light",
         suggested_object_id="override_light",
+        original_name="Override Light",
         device_id=device.id,
     )
     entity_registry.async_update_entity("light.override_light", area_id=bedroom.id)
@@ -348,7 +349,7 @@ async def test_snapshot_captures_service_target_and_field_capability_filters(has
         "cover",
         "stop_cover",
         {
-            "target": {"entity": [{"domain": ["cover"], "supported_features": [4]}]},
+            "target": {"entity": [{"domain": ["cover"], "supported_features": ["cover.CoverEntityFeature.STOP"]}]},
             "fields": {
                 "color_temp_kelvin": {"filter": {"attribute": {"supported_color_modes": ["color_temp"]}}},
             },
@@ -359,7 +360,7 @@ async def test_snapshot_captures_service_target_and_field_capability_filters(has
     snapshot = build_snapshot(hass)
 
     assert snapshot.services_target["cover"]["stop_cover"] == {
-        "entity": ({"domain": ("cover",), "device_class": (), "integration": None, "supported_features": (4,)},)
+        "entity": ({"domain": ("cover",), "device_class": (), "integration": None, "supported_features": (8,)},)
     }
     fields = {field["name"]: field for field in snapshot.services_schema["cover"]["stop_cover"]["fields"]}
     assert fields["color_temp_kelvin"]["filter"] == {"attribute": {"supported_color_modes": ("color_temp",)}}
@@ -371,7 +372,8 @@ async def test_snapshot_device_label_index(hass: HomeAssistant) -> None:
         config_entry_id=_add_device_owner_entry(hass),
         identifiers={("test", "labelled-device")},
     )
-    device_registry.async_update_device(device.id, labels={"fav"})
+    label = lr.async_get(hass).async_create("Fav")
+    device_registry.async_update_device(device.id, labels={label.label_id})
 
     # Anchor the device so it survives snapshot visibility filtering:
     # entity-less devices are dropped unless anchored (or linked to a visible entity).
@@ -638,39 +640,6 @@ async def test_build_recorder_snapshot_keeps_selector_surface_without_admin_meta
     assert snapshot.issues == ()
     assert snapshot.notifications == ()
     assert snapshot.config_entries == ()
-
-
-async def test_build_vision_snapshot_keeps_visible_states_only(hass: HomeAssistant) -> None:
-    """Vision snapshots contain visible state/config data and empty unused surfaces."""
-    _add_entity(hass, "camera.front_door", "front_door")
-    _add_entity(hass, "image.porch_snapshot", "porch_snapshot")
-    _add_entity(hass, "camera.hidden", "hidden", hidden_by=er.RegistryEntryHider.USER)
-    hass.services.async_register("camera", "snapshot", lambda call: None)
-    await hass.async_block_till_done()
-
-    snapshot = build_vision_snapshot(hass, scope=DEFAULT_PRODUCT_SCOPE)
-
-    assert set(snapshot.states) == {"camera.front_door", "image.porch_snapshot"}
-    assert snapshot.entities == {}
-    assert snapshot.devices == {}
-    assert snapshot.areas == {}
-    assert snapshot.floors == {}
-    assert snapshot.labels == {}
-    assert snapshot.categories == {}
-    assert snapshot.issues == ()
-    assert snapshot.notifications == ()
-    assert snapshot.config_entries == ()
-    assert snapshot.services == {}
-    assert snapshot.services_supports_response == {}
-    assert snapshot.services_schema == {}
-    assert snapshot.services_target == {}
-    assert snapshot.indexes.entity_ids_by_device_id == {}
-    assert snapshot.indexes.entity_ids_by_area_id == {}
-    assert snapshot.indexes.device_ids_by_area_id == {}
-    assert snapshot.indexes.entity_ids_by_config_entry_id == {}
-    assert snapshot.indexes.entity_ids_by_label == {}
-    assert snapshot.indexes.device_ids_by_label == {}
-    assert snapshot.indexes.area_ids_by_floor_id == {}
 
 
 async def test_build_snapshot_filtered_collections_have_no_orphans(hass: HomeAssistant) -> None:

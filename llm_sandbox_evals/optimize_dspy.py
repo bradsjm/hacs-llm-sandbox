@@ -247,7 +247,6 @@ def save_candidate(candidate: PromptCandidate, path: Path) -> None:
         "get_statistics_description": candidate.get_statistics_description,
         "get_energy_description": candidate.get_energy_description,
         "get_logbook_description": candidate.get_logbook_description,
-        "get_automation_description": candidate.get_automation_description,
     }
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 

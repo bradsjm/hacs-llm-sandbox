@@ -20,9 +20,6 @@ import pytest
         pytest.param("time_window_too_large", {"max_hours": "168"}, id="window-too-large"),
         pytest.param("recorder_unavailable", {}, id="recorder-unavailable"),
         pytest.param("logbook_unavailable", {}, id="logbook-unavailable"),
-        pytest.param("authorization_denied", {}, id="authorization-denied"),
-        pytest.param("automation_unavailable", {}, id="automation-unavailable"),
-        pytest.param("automation_content_unavailable", {}, id="automation-content-unavailable"),
         pytest.param("query_failed", {"error": "TimeoutError"}, id="query-failed"),
         pytest.param("invalid_cursor", {}, id="invalid-cursor"),
         pytest.param(
@@ -39,16 +36,6 @@ import pytest
             "analytics_bad_bucket",
             {"bucket": "7x", "examples": "15m, 1h"},
             id="bad-bucket",
-        ),
-        pytest.param(
-            "capture_failed",
-            {"entity_id": "camera.front", "error": "TimeoutError"},
-            id="capture-failed",
-        ),
-        pytest.param(
-            "image_too_large",
-            {"entity_id": "camera.front", "target_width": "640", "max_bytes": "1024"},
-            id="image-too-large",
         ),
         pytest.param("sql_too_long", {"max_length": "4000"}, id="sql-too-long"),
         pytest.param("sql_timeout", {}, id="sql-timeout"),
@@ -73,7 +60,6 @@ def test_tool_error_message_unknown_key_returns_none() -> None:
     "key",
     [
         pytest.param("invalid_tool_input", id="invalid-input"),
-        pytest.param("image_too_large", id="image-too-large"),
         pytest.param("analytics_unknown_op", id="analytics-op"),
     ],
 )

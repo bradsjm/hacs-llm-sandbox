@@ -42,8 +42,6 @@ TOOL_EXECUTE_HOME_CODE: Final = "execute_home_code"
 TOOL_GET_HISTORY: Final = "get_history"
 TOOL_GET_STATISTICS: Final = "get_statistics"
 TOOL_GET_LOGBOOK: Final = "get_logbook"
-TOOL_GET_AUTOMATION: Final = "get_automation"
-TOOL_GET_CAMERA_IMAGE: Final = "get_camera_image"
 TOOL_GET_ENERGY: Final = "get_energy"
 
 # Recorder-backed tool windowing.
@@ -70,9 +68,3 @@ MAX_ENERGY_FORECAST_SOURCES: Final = 8
 # Recorder-backed tool input caps.
 MAX_RECORDER_ENTITY_IDS: Final = 20
 MAX_HISTORY_ATTRIBUTES: Final = 10
-
-# Vision tool image budget and downscale defaults.
-DEFAULT_IMAGE_TARGET_WIDTH: Final = 1280
-MIN_IMAGE_TARGET_WIDTH: Final = 384
-MAX_IMAGE_TARGET_WIDTH: Final = 1920
-MAX_IMAGE_ATTACHMENT_BYTES: Final = 5 * 1024 * 1024

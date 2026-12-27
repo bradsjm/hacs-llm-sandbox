@@ -5,7 +5,6 @@ from typing import Literal, Protocol, cast
 
 from custom_components.llm_sandbox.const import (
     TOOL_EXECUTE_HOME_CODE,
-    TOOL_GET_AUTOMATION,
     TOOL_GET_ENERGY,
     TOOL_GET_HISTORY,
     TOOL_GET_LOGBOOK,
@@ -22,7 +21,6 @@ from custom_components.llm_sandbox.llm_api.prompts import (
     render_home_inventory,
     render_tool_capabilities,
 )
-from custom_components.llm_sandbox.llm_api.tools.automation import GetAutomationTool
 from custom_components.llm_sandbox.llm_api.tools.code import ExecuteHomeCodeTool
 from custom_components.llm_sandbox.llm_api.tools.energy import (
     GetEnergyTool,
@@ -81,12 +79,10 @@ def build_agent_tools(runtime: EvalRuntime) -> list[Tool[EvalRuntime]]:
         TOOL_GET_STATISTICS: runtime.candidate.get_statistics_description,
         TOOL_GET_ENERGY: runtime.candidate.get_energy_description,
         TOOL_GET_LOGBOOK: runtime.candidate.get_logbook_description,
-        TOOL_GET_AUTOMATION: runtime.candidate.get_automation_description,
     }
     tools: list[Tool[EvalRuntime]] = [
         _make_code_tool(runtime.code_tool, runtime.candidate.execute_home_code_description)
     ]
-    tools.append(_make_automation_tool(runtime.automation_tool, descriptions[TOOL_GET_AUTOMATION]))
     for tool in runtime.recorder_tools:
         # Branch boundary: production omits get_logbook when logbook is unavailable.
         if isinstance(tool, GetLogbookTool) and not runtime.recorder_source.logbook_available:
@@ -95,29 +91,6 @@ def build_agent_tools(runtime: EvalRuntime) -> list[Tool[EvalRuntime]]:
         if isinstance(tool, GetStatisticsTool) and runtime.energy_source is not None:
             tools.append(_make_energy_tool(runtime.energy_tool, descriptions[TOOL_GET_ENERGY]))
     return tools
-
-
-def _make_automation_tool(tool: GetAutomationTool, description: str) -> Tool[EvalRuntime]:
-    """Return a Pydantic AI tool backed by the production automation query core."""
-    json_schema = to_openapi(tool.parameters, custom_serializer=llm.selector_serializer)
-
-    async def execute(ctx: RunContext[EvalRuntime], **kwargs: object) -> JsonObjectType:
-        _notify_tool_boundary(ctx.deps, tool.name, started=True)
-        try:
-            validation = _validate_automation_tool(tool, kwargs)
-            if validation.error is not None:
-                return validation.error
-            return await tool.run_query(validation.data, ctx.deps.automation_source)
-        finally:
-            _notify_tool_boundary(ctx.deps, tool.name, started=False)
-
-    return Tool.from_schema(
-        execute,
-        name=tool.name,
-        description=description,
-        json_schema=json_schema,
-        takes_ctx=True,
-    )
 
 
 def _make_recorder_tool(
@@ -229,22 +202,6 @@ def _validate_recorder_tool(tool: _EvalTool, kwargs: dict[str, object]) -> _Vali
         if mapped is None:
             raise
         return _ValidationResult({}, recorder_error_envelope(*mapped))
-
-
-def _validate_automation_tool(tool: GetAutomationTool, kwargs: dict[str, object]) -> _ValidationResult:
-    """Validate automation args using the direct tool's normalizer and envelope."""
-    try:
-        normalized = tool._normalize_args(kwargs)
-        if "cursor" in normalized and len(normalized) != 1:
-            raise ValueError("cursor must be the only non-empty argument")
-        data = cast(dict[str, object], tool.parameters(normalized))
-        tool._validate_query_data(data)
-        return _ValidationResult(data, None)
-    except Exception as err:
-        mapped = tool_error_from_exception(err)
-        if mapped is None:
-            raise
-        return _ValidationResult({}, tool_error_envelope(*mapped))
 
 
 def _validate_energy_tool(kwargs: dict[str, object]) -> _ValidationResult:

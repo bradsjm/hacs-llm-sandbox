@@ -602,7 +602,8 @@ async def test_history_pagination_walk_returns_older_page(
     """History cursor walks from newest rows to older rows."""
     monkeypatch.setattr(recorder, "MAX_HISTORY_STATES", 3)
     start = dt_util.utcnow().isoformat()
-    for index in range(6):
+    # Record an older row so two full pages still have a continuation.
+    for index in range(-1, 6):
         hass.states.async_set("light.bedroom", str(index), {"friendly_name": "Bedroom Light"})
     await _sync_recorder(hass)
 
@@ -673,7 +674,7 @@ async def test_history_multi_entity_paginates_independently(
     """History cursor keeps independent page boundaries per entity."""
     monkeypatch.setattr(recorder, "MAX_HISTORY_STATES", 6)
     start = dt_util.utcnow().isoformat()
-    for index in range(6):
+    for index in range(-1, 6):
         hass.states.async_set("light.bedroom", str(index), {"friendly_name": "Bedroom Light"})
         hass.states.async_set("light.living_room", str(index), {"friendly_name": "Living Room Light"})
     await _sync_recorder(hass)
@@ -730,7 +731,7 @@ async def test_history_declarative_limit_above_cap_clamps(
     recorder_entry: MockConfigEntry,
 ) -> None:
     """Declarative analytics accepts oversized positive limits and clamps internally."""
-    hass.states.async_set("light.bedroom", "on")
+    hass.states.async_set("light.bedroom", "off")
     await _sync_recorder(hass)
 
     result = await _call_history(

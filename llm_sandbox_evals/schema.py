@@ -65,7 +65,6 @@ class PromptCandidate:
     get_statistics_description: str
     get_energy_description: str
     get_logbook_description: str
-    get_automation_description: str
 
 
 @dataclass(frozen=True, slots=True)

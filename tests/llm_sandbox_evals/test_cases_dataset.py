@@ -345,37 +345,6 @@ def test_second_tranche_effect_case_contracts_are_exact() -> None:
     )
 
 
-def test_second_tranche_automation_case_contracts_are_exact() -> None:
-    cases = {case.id: case for case in CASES}
-
-    assert cases["tool_call_get_automation_motion_lights"].expected_tool_calls == (
-        ExpectedToolCall("get_automation", {"query": "motion lights"}),
-    )
-    assert cases["tool_call_get_automation_motion_lights_content"].expected_tool_calls == (
-        ExpectedToolCall(
-            "get_automation",
-            {
-                "entity_ids": ["automation.living_room_motion_lights"],
-                "include": ["content"],
-            },
-        ),
-    )
-    assert cases["tool_call_get_automation_motion_lights_runs"].expected_tool_calls == (
-        ExpectedToolCall(
-            "get_automation",
-            {
-                "entity_ids": ["automation.living_room_motion_lights"],
-                "include": ["runs"],
-                "hours": 1,
-            },
-        ),
-    )
-    assert cases["answer_living_room_motion_automation_ran_last_hour"].expected_answer == AnswerPredicate(
-        "boolean",
-        value=True,
-    )
-
-
 def test_duplicate_desired_entity_ids_are_rejected() -> None:
     with pytest.raises(ValueError, match="duplicate desired entity"):
         EvalCase(

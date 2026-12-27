@@ -9,8 +9,9 @@ from custom_components.llm_sandbox.const import (
     DEFAULT_ASSISTANT,
     DEFAULT_NAME,
     DOMAIN,
-    TOOL_GET_AUTOMATION,
+    TOOL_EXECUTE_HOME_CODE,
     TOOL_GET_ENERGY,
+    TOOL_GET_HISTORY,
     TOOL_GET_LOGBOOK,
     TOOL_GET_STATISTICS,
 )
@@ -21,7 +22,6 @@ from custom_components.llm_sandbox.llm_api.data.energy import (
 )
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import llm
-from probatio import to_openapi
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -49,45 +49,9 @@ async def test_setup_registers_llm_api(
     apis = llm.async_get_apis(hass)
     sandbox_apis = [api for api in apis if api.id.startswith(DOMAIN)]
     assert len(sandbox_apis) == 1
-
-
-async def test_api_instance_exposes_automation_schema(hass: HomeAssistant) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        title=DEFAULT_NAME,
-        data={CONF_ASSISTANT: DEFAULT_ASSISTANT, CONF_NAME: DEFAULT_NAME},
-        options={},
-        unique_id=f"{DOMAIN}:{DEFAULT_ASSISTANT}",
-    )
-    entry.add_to_hass(hass)
-    await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-
-    apis = llm.async_get_apis(hass)
-    [api] = [registered_api for registered_api in apis if registered_api.id.startswith(DOMAIN)]
-    llm_context = llm.LLMContext(
-        platform="test",
-        context=Context(),
-        language="en",
-        assistant=None,
-        device_id=None,
-    )
-    api_instance = await api.async_get_api_instance(llm_context)
-
-    assert api_instance.custom_serializer is llm.selector_serializer
-    automation_tool = next(tool for tool in api_instance.tools if tool.name == TOOL_GET_AUTOMATION)
-    automation_schema = to_openapi(
-        automation_tool.parameters,
-        custom_serializer=api_instance.custom_serializer,
-    )
-    automation_properties = automation_schema["properties"]
-    assert automation_properties["query"]["type"] == "string"
-    assert automation_properties["entity_ids"]["type"] == "array"
-    assert automation_properties["entity_ids"]["items"]["type"] == "string"
-    assert automation_properties["include"]["type"] == "array"
-    assert automation_properties["include"]["items"]["enum"] == ["content", "runs"]
-    assert automation_properties["start"] == {"format": "date-time", "type": "string"}
-    assert automation_properties["end"] == {"format": "date-time", "type": "string"}
+    context = llm.LLMContext("test", Context(), "en", DEFAULT_ASSISTANT, None)
+    instance = await sandbox_apis[0].async_get_api_instance(context)
+    assert [tool.name for tool in instance.tools] == [TOOL_EXECUTE_HOME_CODE]
 
 
 @pytest.mark.parametrize(
@@ -224,8 +188,13 @@ async def test_energy_tool_ordered_after_statistics_and_before_logbook(
         api_instance = await api.async_get_api_instance(llm_context)
 
     tool_names = [tool.name for tool in api_instance.tools]
-    assert tool_names.index(TOOL_GET_ENERGY) == tool_names.index(TOOL_GET_STATISTICS) + 1
-    assert tool_names.index(TOOL_GET_LOGBOOK) == tool_names.index(TOOL_GET_ENERGY) + 1
+    assert tool_names == [
+        TOOL_EXECUTE_HOME_CODE,
+        TOOL_GET_HISTORY,
+        TOOL_GET_STATISTICS,
+        TOOL_GET_ENERGY,
+        TOOL_GET_LOGBOOK,
+    ]
 
 
 async def test_unload_cleans_up(

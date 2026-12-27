@@ -61,7 +61,7 @@ def build_snapshot(
     anchor_device_id: str | None = None,
 ) -> HomeSnapshot:
     """Build a frozen snapshot of states, registries, and services."""
-    return _build_snapshot(hass, scope=scope, anchor_device_id=anchor_device_id, flavor="full")
+    return _build_snapshot(hass, scope=scope, anchor_device_id=anchor_device_id, include_services=True)
 
 
 def build_recorder_snapshot(
@@ -70,16 +70,7 @@ def build_recorder_snapshot(
     anchor_device_id: str | None = None,
 ) -> HomeSnapshot:
     """Build a fresh, recorder-focused snapshot with selector indexes."""
-    return _build_snapshot(hass, scope=scope, anchor_device_id=anchor_device_id, flavor="recorder")
-
-
-def build_vision_snapshot(
-    hass: HomeAssistant,
-    scope: SnapshotScope = DEFAULT_SCOPE,
-    anchor_device_id: str | None = None,
-) -> HomeSnapshot:
-    """Build a fresh, vision-focused snapshot containing only visible states and config."""
-    return _build_snapshot(hass, scope=scope, anchor_device_id=anchor_device_id, flavor="vision")
+    return _build_snapshot(hass, scope=scope, anchor_device_id=anchor_device_id, include_services=False)
 
 
 def _build_snapshot(
@@ -87,9 +78,9 @@ def _build_snapshot(
     *,
     scope: SnapshotScope,
     anchor_device_id: str | None,
-    flavor: str,
+    include_services: bool,
 ) -> HomeSnapshot:
-    """Build one snapshot flavor from live HA data without retaining live objects."""
+    """Build a full or recorder snapshot from live HA data without retaining live objects."""
     live_states = hass.states.async_all()
     entity_registry = er.async_get(hass)
     live_entities = entity_registry.entities
@@ -99,63 +90,52 @@ def _build_snapshot(
     visible = _visible_entity_ids_from_live(hass, live_states, live_entities, scope)
     visible_states = [state for state in live_states if state.entity_id in visible]
 
-    entities: dict[str, SafeRegistryEntry] = {}
-    devices: dict[str, SafeDeviceEntry] = {}
-    areas: dict[str, SafeAreaEntry] = {}
-    floors: dict[str, SafeFloorEntry] = {}
-    labels: dict[str, SafeLabelEntry] = {}
-    indexes = _empty_indexes()
-    live_visible_entities: dict[str, er.RegistryEntry] = {}
-    live_selected_devices: dict[str, dr.AnyDeviceEntry] = {}
-    live_selected_areas: dict[str, ar.AreaEntry] = {}
+    device_registry = dr.async_get(hass)
+    area_registry = ar.async_get(hass)
+    floor_registry = fr.async_get(hass)
+    label_registry = lr.async_get(hass)
 
-    if flavor != "vision":
-        device_registry = dr.async_get(hass)
-        area_registry = ar.async_get(hass)
-        floor_registry = fr.async_get(hass)
-        label_registry = lr.async_get(hass)
+    live_visible_entities = {
+        entity_id: entry for entity_id in visible if (entry := live_entities.get(entity_id)) is not None
+    }
+    device_ids: set[str] = {entry.device_id for entry in live_visible_entities.values() if entry.device_id}
+    # Force-include the initiating device so snapshot-based location works.
+    if anchor_device_id is not None:
+        device_ids.add(anchor_device_id)
+    live_selected_devices = {
+        device_id: device
+        for device_id in device_ids
+        if (device := device_registry.async_get(device_id)) is not None
+    }
 
-        live_visible_entities = {
-            entity_id: entry for entity_id in visible if (entry := live_entities.get(entity_id)) is not None
+    area_ids: set[str] = {device.area_id for device in live_selected_devices.values() if device.area_id}
+    area_ids.update(entry.area_id for entry in live_visible_entities.values() if entry.area_id)
+    live_selected_areas = {area.id: area for area in area_registry.async_list_areas() if area.id in area_ids}
+
+    floor_ids: set[str] = {area.floor_id for area in live_selected_areas.values() if area.floor_id}
+    live_selected_floors = {
+        floor.floor_id: floor for floor in floor_registry.async_list_floors() if floor.floor_id in floor_ids
+    }
+
+    entities = {entity_id: _safe_entity(entry) for entity_id, entry in live_visible_entities.items()}
+    devices = {device_id: _safe_device(device) for device_id, device in live_selected_devices.items()}
+    areas = {area_id: _safe_area(area) for area_id, area in live_selected_areas.items()}
+    floors = {floor_id: _safe_floor(floor) for floor_id, floor in live_selected_floors.items()}
+    indexes = _build_indexes(entities, devices, areas)
+
+    if include_services:
+        labels = {label.label_id: _safe_label(label) for label in label_registry.async_list_labels()}
+    else:
+        label_ids: set[str] = set()
+        for entry in live_visible_entities.values():
+            label_ids.update(entry.labels)
+        for device in live_selected_devices.values():
+            label_ids.update(device.labels)
+        labels = {
+            label.label_id: _safe_label(label)
+            for label in label_registry.async_list_labels()
+            if label.label_id in label_ids
         }
-        device_ids: set[str] = {entry.device_id for entry in live_visible_entities.values() if entry.device_id}
-        # Force-include the initiating device so snapshot-based location works.
-        if anchor_device_id is not None:
-            device_ids.add(anchor_device_id)
-        live_selected_devices = {
-            device_id: device
-            for device_id in device_ids
-            if (device := device_registry.async_get(device_id)) is not None
-        }
-
-        area_ids: set[str] = {device.area_id for device in live_selected_devices.values() if device.area_id}
-        area_ids.update(entry.area_id for entry in live_visible_entities.values() if entry.area_id)
-        live_selected_areas = {area.id: area for area in area_registry.async_list_areas() if area.id in area_ids}
-
-        floor_ids: set[str] = {area.floor_id for area in live_selected_areas.values() if area.floor_id}
-        live_selected_floors = {
-            floor.floor_id: floor for floor in floor_registry.async_list_floors() if floor.floor_id in floor_ids
-        }
-
-        entities = {entity_id: _safe_entity(entry) for entity_id, entry in live_visible_entities.items()}
-        devices = {device_id: _safe_device(device) for device_id, device in live_selected_devices.items()}
-        areas = {area_id: _safe_area(area) for area_id, area in live_selected_areas.items()}
-        floors = {floor_id: _safe_floor(floor) for floor_id, floor in live_selected_floors.items()}
-        indexes = _build_indexes(entities, devices, areas)
-
-        if flavor == "full":
-            labels = {label.label_id: _safe_label(label) for label in label_registry.async_list_labels()}
-        else:
-            label_ids: set[str] = set()
-            for entry in live_visible_entities.values():
-                label_ids.update(entry.labels)
-            for device in live_selected_devices.values():
-                label_ids.update(device.labels)
-            labels = {
-                label.label_id: _safe_label(label)
-                for label in label_registry.async_list_labels()
-                if label.label_id in label_ids
-            }
 
     states: dict[str, SafeState] = {}
     for state in visible_states:
@@ -165,7 +145,7 @@ def _build_snapshot(
             live_device = live_selected_devices.get(live_entry.device_id)
         states[state.entity_id] = _safe_state(state, live_entry, live_device, live_selected_areas)
 
-    if flavor == "full":
+    if include_services:
         category_registry = cr_core.async_get(hass)
         issue_registry = ir.async_get(hass)
         categories = {
@@ -716,19 +696,6 @@ def _build_entity_indexes(
             by_label.setdefault(label, []).append(entity_id)
 
     return by_device, by_area, by_config_entry, by_label
-
-
-def _empty_indexes() -> SnapshotIndexes:
-    """Return an empty index set for snapshot flavors that omit registry joins."""
-    return SnapshotIndexes(
-        entity_ids_by_device_id={},
-        entity_ids_by_area_id={},
-        device_ids_by_area_id={},
-        entity_ids_by_config_entry_id={},
-        entity_ids_by_label={},
-        device_ids_by_label={},
-        area_ids_by_floor_id={},
-    )
 
 
 def _freeze_index(index: dict[str, list[str]]) -> dict[str, tuple[str, ...]]:

@@ -2,7 +2,6 @@ from typing import cast
 
 from custom_components.llm_sandbox.const import DEFAULT_PROMPT_PROFILE
 from custom_components.llm_sandbox.llm_api.prompts.profiles import resolve_profile
-from custom_components.llm_sandbox.llm_api.tools.automation import GetAutomationTool
 from custom_components.llm_sandbox.llm_api.tools.energy import GetEnergyTool
 from custom_components.llm_sandbox.llm_api.tools.recorder import (
     GetHistoryTool,
@@ -29,18 +28,14 @@ def _provider_schema(tool: llm.Tool) -> dict[str, object]:
 
 
 def test_provider_schemas_expose_canonical_tool_inputs() -> None:
-    automation = cast(dict[str, dict[str, object]], _provider_schema(GetAutomationTool("eval"))["properties"])
     history = cast(dict[str, dict[str, object]], _provider_schema(GetHistoryTool("eval"))["properties"])
     energy = cast(dict[str, dict[str, object]], _provider_schema(GetEnergyTool("eval"))["properties"])
     statistics = cast(dict[str, dict[str, object]], _provider_schema(GetStatisticsTool("eval"))["properties"])
     logbook = cast(dict[str, dict[str, object]], _provider_schema(GetLogbookTool("eval"))["properties"])
 
-    assert automation["query"]["type"] == "string"
-    for properties in (automation, history, logbook):
+    for properties in (history, logbook):
         assert properties["entity_ids"]["type"] == "array"
         assert cast(dict[str, object], properties["entity_ids"]["items"])["type"] == "string"
-    assert automation["include"]["type"] == "array"
-    assert cast(dict[str, object], automation["include"]["items"])["enum"] == ["content", "runs"]
     assert statistics["statistic_ids"]["type"] == "array"
     assert cast(dict[str, object], statistics["statistic_ids"]["items"])["type"] == "string"
     assert energy["hours"]["type"] == "number"
@@ -77,15 +72,13 @@ def test_provider_schemas_expose_canonical_tool_inputs() -> None:
         assert energy[field]["type"] == "string"
         assert energy[field]["format"] == "date-time"
 
-    for properties in (automation, history, statistics, logbook):
+    for properties in (history, statistics, logbook):
         assert properties["start"]["type"] == "string"
         assert properties["start"]["format"] == "date-time"
         assert properties["end"]["type"] == "string"
         assert properties["end"]["format"] == "date-time"
 
     bounded_arrays = (
-        automation["entity_ids"],
-        automation["include"],
         history["entity_ids"],
         history["attributes"],
         history["value_operations"],

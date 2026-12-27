@@ -20,11 +20,9 @@ from .prompts import (
     render_tool_capabilities,
     resolve_profile,
 )
-from .tools.automation import GetAutomationTool
 from .tools.code import ExecuteHomeCodeTool
 from .tools.energy import GetEnergyTool, async_copy_energy_catalog, energy_source_counts
 from .tools.recorder import GetHistoryTool, GetLogbookTool, GetStatisticsTool, logbook_available, recorder_available
-from .tools.vision import GetCameraImageTool
 
 
 def async_register_llm_api(hass: HomeAssistant, entry: SandboxConfigEntry) -> None:
@@ -134,7 +132,7 @@ def _build_tools(
     energy_ok: bool,
 ) -> list[llm.Tool]:
     """Return the per-request tools in stable order, omitting unavailable optional tools."""
-    tools: list[llm.Tool] = [ExecuteHomeCodeTool(entry_id), GetAutomationTool(entry_id)]
+    tools: list[llm.Tool] = [ExecuteHomeCodeTool(entry_id)]
     if recorder_ok:
         tools.append(GetHistoryTool(entry_id))
         tools.append(GetStatisticsTool(entry_id))
@@ -142,7 +140,6 @@ def _build_tools(
             tools.append(GetEnergyTool(entry_id))
         if logbook_ok:
             tools.append(GetLogbookTool(entry_id))
-    tools.append(GetCameraImageTool(entry_id))
     return tools
 
 

@@ -35,6 +35,7 @@ from homeassistant.core import Context, HomeAssistant, SupportsResponse
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers import llm
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -1665,7 +1666,8 @@ async def test_device_label_and_entity_lookup_end_to_end(
         identifiers={("test", "dev1")},
         name="Labelled Device",
     )
-    device_registry.async_update_device(device.id, labels={"fav"})
+    label = lr.async_get(hass).async_create("Fav")
+    device_registry.async_update_device(device.id, labels={label.label_id})
     # Link the visible Bedroom light to this device so the device survives the
     # snapshot's visibility filtering (entity-less devices are dropped unless
     # they are the anchor device).
