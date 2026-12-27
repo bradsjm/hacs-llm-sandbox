@@ -71,7 +71,7 @@ The assistant figures out the answer itself — there's nothing for you to scrip
 
 ### Upgrading an existing installation
 
-This release requires **Home Assistant 2026.12.3 or newer** and removes `get_automation`, `get_camera_image`, and the `repairs`, `persistent_notifications`, and `config_entries` sandbox globals. Use **Device control** for current states and direct control. The **Home Assistant** API can inspect automations for administrators. Do not enable that API on an agent used by unsigned-in voice satellites. There is no built-in replacement for `get_camera_image`.
+This release requires **Home Assistant 2026.12.3 or newer** and removes `get_automation`, `get_camera_image`, and the `repairs`, `persistent_notifications`, and `config_entries` sandbox globals. Use **Device control** for current states and direct control. The **Home Assistant** API can inspect automations for administrators. Do not enable that API on an agent used by voice satellites without a signed-in user. There is no built-in replacement for `get_camera_image`.
 
 ## Enable for your conversation (Critical Step!)
 

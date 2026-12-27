@@ -23,7 +23,7 @@ Enable the tool set exposed by the integration entry. Tool availability is built
 Ask Assist a question that clearly needs the tools, such as:
 
 ```text
-Which lights are currently on, grouped by area?
+Which lights are on now and have switched on more than twice in the last hour?
 ```
 
 If your agent UI shows tool calls, you should see the model call the sandbox tool set.

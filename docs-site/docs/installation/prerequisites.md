@@ -7,7 +7,7 @@ description: Required Home Assistant, HACS, model, recorder, Energy, and logbook
 
 ## Home Assistant
 
-Assist Agent Sandbox currently targets Home Assistant `2026.12.3` or newer and Python `3.14.2` or newer. These requirements are declared in [`hacs.json`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/hacs.json), [`manifest.json`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/manifest.json), and [`pyproject.toml`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/pyproject.toml).
+Assist Agent Sandbox currently targets Home Assistant `2026.12.3` or newer and Python `3.14.2` or newer. These requirements are declared in [`hacs.json`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/hacs.json) and [`pyproject.toml`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/pyproject.toml).
 
 ## Installation path
 
