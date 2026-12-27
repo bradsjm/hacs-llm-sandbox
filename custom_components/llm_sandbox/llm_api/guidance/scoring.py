@@ -183,7 +183,7 @@ def enumerate_for_context(snapshot: HomeSnapshot, ctx: FailureContext) -> tuple[
         sql_table_candidates,
     )
 
-    # Entity-reading/history/image failures suggest visible entities from the requested domain.
+    # State and history failures suggest visible entities from the requested domain.
     if ctx.intent in {Intent.READ_STATE, Intent.QUERY_HISTORY}:
         return entity_candidates(snapshot, ctx.domain)
     # Service-name failures suggest services, while selector failures suggest target entities.
