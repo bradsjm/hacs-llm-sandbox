@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.2...v0.1.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency litellm to v1.101.0 [security] ([#11](https://github.com/bradsjm/hacs-llm-sandbox/issues/11)) ([59cb968](https://github.com/bradsjm/hacs-llm-sandbox/commit/59cb9689a931e63f1b2803dc91548904aac454db))
+
 ## [0.1.2](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.1...v0.1.2) (2026-12-27)
 
 
