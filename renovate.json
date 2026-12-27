@@ -1,0 +1,51 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["github-actions", "npm", "pep621", "pre-commit"],
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "semanticCommits": "enabled",
+  "semanticCommitType": "fix",
+  "semanticCommitScope": "deps",
+  "platformAutomerge": true,
+  "automergeStrategy": "squash",
+  "timezone": "Etc/UTC",
+  "minimumReleaseAge": "7 days",
+  "schedule": ["* * * * 1"],
+  "pre-commit": {
+    "enabled": true
+  },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "groupName": null,
+    "schedule": [],
+    "minimumReleaseAge": null,
+    "dependencyDashboardApproval": false,
+    "prCreation": "immediate"
+  },
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "weekly dependencies",
+      "automerge": true
+    },
+    {
+      "matchPackageNames": [
+        "homeassistant",
+        "pytest-homeassistant",
+        "home-assistant-intents",
+        "pydantic-monty",
+        "python"
+      ],
+      "groupName": null,
+      "automerge": false,
+      "dependencyDashboardApproval": true,
+      "description": "Review changes to the Python and Home Assistant baseline or Monty API separately."
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    }
+  ]
+}
