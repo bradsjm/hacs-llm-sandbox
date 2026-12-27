@@ -4,13 +4,10 @@ from .context import SafeLLMContext, build_facades, build_llm_context
 from .registries import (
     SafeAreaRegistry,
     SafeCategoryRegistry,
-    SafeConfigEntries,
     SafeDeviceRegistry,
     SafeEntityRegistry,
     SafeFloorRegistry,
-    SafeIssueRegistry,
     SafeLabelRegistry,
-    SafeNotificationRegistry,
 )
 from .services import SafeServiceRegistry
 from .state import SafeDate, SafeDateFacade, SafeDateTime, SafeDateTimeFacade, SafeHass, SafeStateMachine
@@ -18,7 +15,6 @@ from .state import SafeDate, SafeDateFacade, SafeDateTime, SafeDateTimeFacade, S
 __all__ = (
     "SafeAreaRegistry",
     "SafeCategoryRegistry",
-    "SafeConfigEntries",
     "SafeDate",
     "SafeDateFacade",
     "SafeDateTime",
@@ -27,10 +23,8 @@ __all__ = (
     "SafeEntityRegistry",
     "SafeFloorRegistry",
     "SafeHass",
-    "SafeIssueRegistry",
     "SafeLLMContext",
     "SafeLabelRegistry",
-    "SafeNotificationRegistry",
     "SafeServiceRegistry",
     "SafeStateMachine",
     "build_facades",

@@ -16,7 +16,6 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
-from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers.service import async_set_service_schema
 import probatio as vol
@@ -197,42 +196,6 @@ async def test_snapshot_entity_capabilities_are_json_normalized_deep_copies(hass
     assert set(cast(tuple[str, ...], capabilities["flags"])) == {"fast", "quiet"}
 
 
-async def test_snapshot_issue_placeholders_are_json_normalized_deep_copies(hass: HomeAssistant) -> None:
-    placeholders = cast(
-        dict[str, str],
-        {"device": "Kitchen", "details": {"ids": ["one"], "aliases": ("main",), "tags": {"urgent"}}},
-    )
-    ir.async_create_issue(
-        hass,
-        "test",
-        "deep_payload",
-        is_fixable=False,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key="deep_payload",
-        translation_placeholders=placeholders,
-    )
-
-    snapshot = build_snapshot(hass)
-    issue = ir.async_get(hass).async_get_issue("test", "deep_payload")
-    assert issue is not None
-    assert issue.translation_placeholders is not None
-
-    live_details = cast(dict[str, object], cast(dict[str, object], issue.translation_placeholders)["details"])
-    cast(list[str], live_details["ids"]).append("two")
-
-    safe_issue = next(issue for issue in snapshot.issues if issue.issue_id == "deep_payload")
-    safe_placeholders = safe_issue.translation_placeholders
-    assert isinstance(safe_placeholders, dict)
-    details = cast(dict[str, object], safe_placeholders["details"])
-    assert isinstance(details, dict)
-    assert isinstance(details["ids"], tuple)
-    assert details["ids"] == ("one",)
-    assert isinstance(details["aliases"], tuple)
-    assert details["aliases"] == ("main",)
-    assert isinstance(details["tags"], tuple)
-    assert set(cast(tuple[str, ...], details["tags"])) == {"urgent"}
-
-
 async def test_snapshot_effective_area_index_uses_entity_override_then_device(hass: HomeAssistant) -> None:
     entity_registry = er.async_get(hass)
     device_registry = dr.async_get(hass)
@@ -410,46 +373,6 @@ async def test_snapshot_includes_label_registry(hass: HomeAssistant) -> None:
     assert label.color == "red"
     assert label.icon == "mdi:star"
     assert isinstance(label.created_at, str)
-
-
-async def test_snapshot_includes_config_entries_without_secrets(hass: HomeAssistant) -> None:
-    entry = MockConfigEntry(
-        domain="test_secret",
-        title="Secret Integration",
-        data={"api_key": "super-secret-token"},
-        options={"password": "hunter2"},
-        unique_id="uniq",
-    )
-    entry.add_to_hass(hass)
-
-    snapshot = build_snapshot(hass)
-
-    matches = [e for e in snapshot.config_entries if e.entry_id == entry.entry_id]
-    assert matches
-    safe = matches[0]
-    assert safe.domain == "test_secret"
-    assert safe.title == "Secret Integration"
-    assert safe.unique_id == "uniq"
-    assert isinstance(safe.state, str)
-    # Critical safety: no secret-bearing fields exist on the record.
-    assert not hasattr(safe, "data")
-    assert not hasattr(safe, "options")
-    assert not hasattr(safe, "runtime_data")
-    assert not hasattr(safe, "subentries")
-    # And the serialized JSON form carries only the allowed keys.
-    payload = safe.__llm_sandbox_json__()
-    assert set(payload) == {
-        "entry_id",
-        "domain",
-        "title",
-        "source",
-        "state",
-        "unique_id",
-        "disabled_by",
-        "reason",
-    }
-    assert "api_key" not in str(payload)
-    assert "hunter2" not in str(payload)
 
 
 async def test_snapshot_device_identifiers_and_connections_are_json_safe(hass: HomeAssistant) -> None:
@@ -637,9 +560,6 @@ async def test_build_recorder_snapshot_keeps_selector_surface_without_admin_meta
     assert snapshot.services_schema == {}
     assert snapshot.services_target == {}
     assert snapshot.categories == {}
-    assert snapshot.issues == ()
-    assert snapshot.notifications == ()
-    assert snapshot.config_entries == ()
 
 
 async def test_build_snapshot_filtered_collections_have_no_orphans(hass: HomeAssistant) -> None:

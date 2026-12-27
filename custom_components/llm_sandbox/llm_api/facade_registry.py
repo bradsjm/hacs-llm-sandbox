@@ -7,13 +7,10 @@ from ..snapshot.models import (
     SafeAreaEntry,
     SafeCategoryEntry,
     SafeConfig,
-    SafeConfigEntry,
     SafeContext,
     SafeDeviceEntry,
     SafeFloorEntry,
-    SafeIssueEntry,
     SafeLabelEntry,
-    SafeNotificationEntry,
     SafeRegistryEntry,
     SafeState,
     SafeUnitSystem,
@@ -21,7 +18,6 @@ from ..snapshot.models import (
 from .facades import (
     SafeAreaRegistry,
     SafeCategoryRegistry,
-    SafeConfigEntries,
     SafeDate,
     SafeDateFacade,
     SafeDateTime,
@@ -30,10 +26,8 @@ from .facades import (
     SafeEntityRegistry,
     SafeFloorRegistry,
     SafeHass,
-    SafeIssueRegistry,
     SafeLabelRegistry,
     SafeLLMContext,
-    SafeNotificationRegistry,
     SafeServiceRegistry,
     SafeStateMachine,
 )
@@ -64,9 +58,6 @@ FACADE_BINDINGS: tuple[FacadeBinding, ...] = (
     FacadeBinding(SafeFloorRegistry, ("floor_registry",)),
     FacadeBinding(SafeLabelRegistry, ("label_registry",)),
     FacadeBinding(SafeCategoryRegistry, ("category_registry",)),
-    FacadeBinding(SafeIssueRegistry, ("repairs",), subscript_sync=False),
-    FacadeBinding(SafeNotificationRegistry, ("persistent_notifications",), subscript_sync=False),
-    FacadeBinding(SafeConfigEntries, ("config_entries",), subscript_sync=False),
     FacadeBinding(SafeDateFacade, ("date",)),
     FacadeBinding(SafeDateTimeFacade, ("datetime",)),
     FacadeBinding(SafeLLMContext, ("llm_context",)),
@@ -109,9 +100,6 @@ ATTRIBUTE_REACHABLE_RECORDS: tuple[type[Any], ...] = (
     SafeFloorEntry,
     SafeLabelEntry,
     SafeCategoryEntry,
-    SafeIssueEntry,
-    SafeNotificationEntry,
-    SafeConfigEntry,
 )
 
 MONTY_DATACLASS_REGISTRY: list[type[Any]] = [*FACADE_CLASSES, *ATTRIBUTE_REACHABLE_RECORDS]

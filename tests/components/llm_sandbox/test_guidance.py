@@ -717,9 +717,6 @@ def _home_snapshot() -> HomeSnapshot:
         indexes=_indexes(entities, devices, areas, floors),
         labels={"label_security": _label("label_security", "Security")},
         categories={},
-        issues=[],
-        notifications=[],
-        config_entries=[],
         services_schema=services_schema,
         services_target={
             "fan": {"set_percentage": {"entity": [{"domain": ["fan"]}]}},

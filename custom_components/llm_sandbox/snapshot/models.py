@@ -249,49 +249,6 @@ class SafeCategoryEntry(_JsonSafeRecord):
 
 
 @dataclass(frozen=True, slots=True)
-class SafeIssueEntry(_JsonSafeRecord):
-    """Frozen view of a Home Assistant repairs issue entry."""
-
-    issue_id: str
-    domain: str
-    severity: str | None
-    active: bool
-    dismissed_version: str | None
-    translation_key: str | None
-    translation_placeholders: dict[str, Any] | None
-    created: str | None
-
-
-@dataclass(frozen=True, slots=True)
-class SafeNotificationEntry(_JsonSafeRecord):
-    """Frozen view of a Home Assistant persistent notification."""
-
-    notification_id: str
-    title: str | None
-    message: str
-    created_at: str | None
-
-
-@dataclass(frozen=True, slots=True)
-class SafeConfigEntry(_JsonSafeRecord):
-    """Frozen, secret-stripped view of a Home Assistant config entry.
-
-    Only non-sensitive metadata is exposed. ``data``, ``options``,
-    ``runtime_data``, and ``subentries`` (which may contain credentials) are
-    intentionally absent and never reach the Monty sandbox.
-    """
-
-    entry_id: str
-    domain: str
-    title: str
-    source: str
-    state: str
-    unique_id: str | None
-    disabled_by: str | None
-    reason: str | None
-
-
-@dataclass(frozen=True, slots=True)
 class SafeUnitSystem(_JsonSafeRecord):
     """Frozen view of Home Assistant unit-system preferences."""
 
@@ -390,8 +347,5 @@ class HomeSnapshot:
     indexes: SnapshotIndexes
     labels: dict[str, SafeLabelEntry]
     categories: dict[str, dict[str, SafeCategoryEntry]]
-    issues: tuple[SafeIssueEntry, ...]
-    notifications: tuple[SafeNotificationEntry, ...]
-    config_entries: tuple[SafeConfigEntry, ...]
     services_schema: Mapping[str, Mapping[str, ServiceSchemaBrief]] = field(default_factory=dict)
     services_target: Mapping[str, Mapping[str, ServiceTargetBrief]] = field(default_factory=dict)

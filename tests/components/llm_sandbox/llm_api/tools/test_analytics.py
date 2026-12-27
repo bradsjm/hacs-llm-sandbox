@@ -429,7 +429,4 @@ def _snapshot() -> HomeSnapshot:
         indexes=SnapshotIndexes({}, {}, {}, {}, {}, {}, {}),
         labels={},
         categories={},
-        issues=[],
-        notifications=[],
-        config_entries=[],
     )

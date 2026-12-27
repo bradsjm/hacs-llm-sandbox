@@ -8,13 +8,10 @@ from ...snapshot.models import HomeSnapshot, SafeContext, _JsonSafeRecord
 from .registries import (
     SafeAreaRegistry,
     SafeCategoryRegistry,
-    SafeConfigEntries,
     SafeDeviceRegistry,
     SafeEntityRegistry,
     SafeFloorRegistry,
-    SafeIssueRegistry,
     SafeLabelRegistry,
-    SafeNotificationRegistry,
 )
 from .services import SafeServiceRegistry, service_discovery_facts
 from .state import (
@@ -54,8 +51,7 @@ def build_facades(
     """Build all Monty-visible facade globals from a snapshot.
 
     Returns the input dict keyed by global name: ``hass``, ``states``,
-    registry facades, ``repairs``, ``persistent_notifications``,
-    ``config_entries``, date/time facades, and ``now``. ``llm_context`` is
+    registry facades, date/time facades, and ``now``. ``llm_context`` is
     added separately by the tool caller (it depends on the live request).
     """
     entity_registry = SafeEntityRegistry(entities=snapshot.entities, indexes=snapshot.indexes)
@@ -64,9 +60,6 @@ def build_facades(
     floor_registry = SafeFloorRegistry(floors=snapshot.floors)
     label_registry = SafeLabelRegistry(labels=snapshot.labels)
     category_registry = SafeCategoryRegistry(categories=snapshot.categories)
-    repairs = SafeIssueRegistry(issues=list(snapshot.issues))
-    persistent_notifications = SafeNotificationRegistry(notifications=list(snapshot.notifications))
-    config_entries = SafeConfigEntries(entries=list(snapshot.config_entries))
 
     state_machine = SafeStateMachine(states=snapshot.states)
     service_registry = SafeServiceRegistry(
@@ -105,9 +98,6 @@ def build_facades(
         "floor_registry": floor_registry,
         "label_registry": label_registry,
         "category_registry": category_registry,
-        "repairs": repairs,
-        "persistent_notifications": persistent_notifications,
-        "config_entries": config_entries,
         "now": snapshot.created_at,
     }
 

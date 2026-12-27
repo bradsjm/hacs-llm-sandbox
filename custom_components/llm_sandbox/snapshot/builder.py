@@ -1,7 +1,7 @@
 """Build a frozen Home Assistant snapshot for Monty execution.
 
 Runs on the event loop at the start of each ``execute_home_code`` tool call,
-reads all registries and the state machine, and returns an immutable
+reads the relevant registries and the state machine, and returns an immutable
 ``HomeSnapshot``. Optional scope filtering is applied at build time as a
 noise-reduction measure, not a security boundary. Visibility restrictions are
 combined additively over state-bearing entity ids, and the service catalog is
@@ -16,16 +16,12 @@ from math import isfinite
 from typing import cast
 
 from homeassistant.components.homeassistant.exposed_entities import async_should_expose
-from homeassistant.components.persistent_notification import DOMAIN as PERSISTENT_NOTIFICATION_DOMAIN
-from homeassistant.components.persistent_notification import Notification
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import category_registry as cr_core
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
-from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import label_registry as lr
 from homeassistant.util import dt as dt_util
 
@@ -35,13 +31,10 @@ from .models import (
     SafeAreaEntry,
     SafeCategoryEntry,
     SafeConfig,
-    SafeConfigEntry,
     SafeContext,
     SafeDeviceEntry,
     SafeFloorEntry,
-    SafeIssueEntry,
     SafeLabelEntry,
-    SafeNotificationEntry,
     SafeRegistryEntry,
     SafeState,
     SafeUnitSystem,
@@ -61,7 +54,7 @@ def build_snapshot(
     anchor_device_id: str | None = None,
 ) -> HomeSnapshot:
     """Build a frozen snapshot of states, registries, and services."""
-    return _build_snapshot(hass, scope=scope, anchor_device_id=anchor_device_id, include_services=True)
+    return _build_snapshot(hass, scope=scope, anchor_device_id=anchor_device_id, full=True)
 
 
 def build_recorder_snapshot(
@@ -70,7 +63,7 @@ def build_recorder_snapshot(
     anchor_device_id: str | None = None,
 ) -> HomeSnapshot:
     """Build a fresh, recorder-focused snapshot with selector indexes."""
-    return _build_snapshot(hass, scope=scope, anchor_device_id=anchor_device_id, include_services=False)
+    return _build_snapshot(hass, scope=scope, anchor_device_id=anchor_device_id, full=False)
 
 
 def _build_snapshot(
@@ -78,7 +71,7 @@ def _build_snapshot(
     *,
     scope: SnapshotScope,
     anchor_device_id: str | None,
-    include_services: bool,
+    full: bool,
 ) -> HomeSnapshot:
     """Build a full or recorder snapshot from live HA data without retaining live objects."""
     live_states = hass.states.async_all()
@@ -123,7 +116,8 @@ def _build_snapshot(
     floors = {floor_id: _safe_floor(floor) for floor_id, floor in live_selected_floors.items()}
     indexes = _build_indexes(entities, devices, areas)
 
-    if include_services:
+    # Only code can enumerate the label registry directly.
+    if full:
         labels = {label.label_id: _safe_label(label) for label in label_registry.async_list_labels()}
     else:
         label_ids: set[str] = set()
@@ -145,21 +139,13 @@ def _build_snapshot(
             live_device = live_selected_devices.get(live_entry.device_id)
         states[state.entity_id] = _safe_state(state, live_entry, live_device, live_selected_areas)
 
-    if include_services:
+    # Recorder queries need neither categories nor service metadata.
+    if full:
         category_registry = cr_core.async_get(hass)
-        issue_registry = ir.async_get(hass)
         categories = {
             scope_name: {cid: _safe_category(scope_name, cat) for cid, cat in entries.items()}
             for scope_name, entries in category_registry.categories.items()
         }
-        issues = tuple(_safe_issue(issue) for issue in issue_registry.issues.values())
-        notification_store = hass.data.get(PERSISTENT_NOTIFICATION_DOMAIN)
-        notifications = (
-            tuple(_safe_notification(notification) for notification in notification_store.values())
-            if isinstance(notification_store, dict)
-            else ()
-        )
-        config_entries = tuple(_safe_config_entry(entry) for entry in hass.config_entries.async_entries())
         service_catalog, service_response, services_schema, services_target = _safe_services(hass)
     else:
         service_catalog = {}
@@ -167,9 +153,6 @@ def _build_snapshot(
         services_schema = {}
         services_target = {}
         categories = {}
-        issues = ()
-        notifications = ()
-        config_entries = ()
 
     return HomeSnapshot(
         created_at=dt_util.utcnow().isoformat(),
@@ -184,9 +167,6 @@ def _build_snapshot(
         indexes=indexes,
         labels=labels,
         categories=categories,
-        issues=issues,
-        notifications=notifications,
-        config_entries=config_entries,
         services_schema=services_schema,
         services_target=services_target,
     )
@@ -563,46 +543,6 @@ def _safe_category(scope: str, category: cr_core.CategoryEntry) -> SafeCategoryE
         icon=category.icon,
         created_at=_iso(category.created_at),
         modified_at=_iso(category.modified_at),
-    )
-
-
-def _safe_issue(issue: ir.IssueEntry) -> SafeIssueEntry:
-    """Convert a live repairs issue entry into a frozen safe record."""
-    return SafeIssueEntry(
-        issue_id=issue.issue_id,
-        domain=issue.domain,
-        severity=_enum_value(issue.severity),
-        active=issue.active,
-        dismissed_version=issue.dismissed_version,
-        translation_key=issue.translation_key,
-        translation_placeholders=(
-            _json_normalized_dict(issue.translation_placeholders) if issue.translation_placeholders else None
-        ),
-        created=_iso(issue.created),
-    )
-
-
-def _safe_notification(notification: Notification) -> SafeNotificationEntry:
-    """Convert a live persistent notification into a frozen safe record."""
-    return SafeNotificationEntry(
-        notification_id=notification["notification_id"],
-        title=notification["title"],
-        message=notification["message"],
-        created_at=_iso(notification["created_at"]),
-    )
-
-
-def _safe_config_entry(entry: ConfigEntry[object]) -> SafeConfigEntry:
-    """Convert a live config entry into a frozen, secret-stripped record."""
-    return SafeConfigEntry(
-        entry_id=entry.entry_id,
-        domain=entry.domain,
-        title=entry.title,
-        source=entry.source,
-        state=cast(str, _enum_value(entry.state)),
-        unique_id=entry.unique_id,
-        disabled_by=_enum_value(entry.disabled_by),
-        reason=entry.reason,
     )
 
 

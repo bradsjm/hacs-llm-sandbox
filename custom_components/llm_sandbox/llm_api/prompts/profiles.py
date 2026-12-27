@@ -30,7 +30,7 @@ def _guided_guidance() -> str:
     """Return explicit routing and compact examples for weaker models."""
     return """## Working route
 - Use the matching standalone tool for direct recorder retrieval and get_energy for direct Energy dashboard totals, tracked-device usage, forecasts, comparisons, or trends. Energy or recorder data combined with current state, registries, computation, conditions, or actions uses one execute_home_code call. Simple current state/control stays on built-in Assist first. Independent direct reads may run in parallel. Stop after sufficient evidence; do not refetch it.
-- Await hass.history(...), hass.query(...), hass.logbook(...), hass.energy(...), and enabled hass.services.async_call(...). State, registry, config, repairs, notification, and service-catalog reads are synchronous despite async_-style names. Put the serializable final answer in result or use a final bare expression.
+- Await hass.history(...), hass.query(...), hass.logbook(...), hass.energy(...), and enabled hass.services.async_call(...). State, registry, config, and service-catalog reads are synchronous despite async_-style names. Put the serializable final answer in result or use a final bare expression.
 
 ### Current state
 ```python
@@ -66,13 +66,13 @@ def _balanced_guidance() -> str:
 Use the matching standalone tool for direct recorder retrieval and get_energy for direct Energy dashboard totals, tracked-device usage, forecasts, comparisons, or trends. Use one execute_home_code call when Energy or recorder data depends on current state, registries, computation, conditions, or actions. Simple current state/control stays on built-in Assist first. Independent direct reads may run in parallel; stop after sufficient evidence and do not refetch it.
 
 ## Execution and output
-Await hass.history(...), hass.query(...), hass.logbook(...), hass.energy(...), and enabled hass.services.async_call(...); state, registry, config, repairs, notification, and service-catalog reads are synchronous despite async_-style names. Return the useful serializable answer in result or a final bare expression."""
+Await hass.history(...), hass.query(...), hass.logbook(...), hass.energy(...), and enabled hass.services.async_call(...); state, registry, config, and service-catalog reads are synchronous despite async_-style names. Return the useful serializable answer in result or a final bare expression."""
 
 
 def _frontier_guidance() -> str:
     """Return the compact outcome contract for capable models."""
     return """## Outcome contract
-Use the least evidence needed for a grounded answer. Choose direct recorder/get_energy tools for independent recorder or Energy-dashboard retrieval, and one composed code call when dependencies require current snapshot data, joins, computation, conditions, recorder/Energy access, or actions. Simple current state/control stays on built-in Assist first. Return the useful serializable result."""
+Use the least evidence needed for a grounded answer. Use the matching standalone tool for direct recorder retrieval and get_energy for direct Energy dashboard totals, tracked-device usage, forecasts, comparisons, or trends. Use one composed code call when dependencies require current snapshot data, joins, computation, conditions, recorder/Energy access, or actions. Simple current state/control stays on built-in Assist first. Return the useful serializable result."""
 
 
 def _base_prompt(detail: PromptDetail) -> str:

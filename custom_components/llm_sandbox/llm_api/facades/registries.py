@@ -9,12 +9,9 @@ from typing import Any
 from ...snapshot.models import (
     SafeAreaEntry,
     SafeCategoryEntry,
-    SafeConfigEntry,
     SafeDeviceEntry,
     SafeFloorEntry,
-    SafeIssueEntry,
     SafeLabelEntry,
-    SafeNotificationEntry,
     SafeRegistryEntry,
     SnapshotIndexes,
 )
@@ -292,75 +289,3 @@ class SafeCategoryRegistry:
     def async_list_categories(self, *, scope: str) -> list[SafeCategoryEntry]:
         """Return all category entries within ``scope``."""
         return list(self.categories.get(scope, {}).values())
-
-
-@dataclass(frozen=True, slots=True)
-class SafeIssueRegistry:
-    """Read-only repairs facade over the frozen issue registry snapshot."""
-
-    issues: list[SafeIssueEntry]
-
-    def async_issues(self) -> list[SafeIssueEntry]:
-        """Return all repairs issues."""
-        return list(self.issues)
-
-    def async_get_issue(self, domain: str, issue_id: str) -> SafeIssueEntry | None:
-        """Return the issue for ``domain``/``issue_id``, or None."""
-        for issue in self.issues:
-            if issue.domain == domain and issue.issue_id == issue_id:
-                return issue
-        return None
-
-    def async_issues_for_domain(self, domain: str) -> list[SafeIssueEntry]:
-        """Return all issues raised by ``domain``."""
-        return [issue for issue in self.issues if issue.domain == domain]
-
-    def async_issues_by_severity(self, severity: str) -> list[SafeIssueEntry]:
-        """Return issues whose severity value equals ``severity``."""
-        return [issue for issue in self.issues if issue.severity == severity]
-
-    def async_active_issues(self) -> list[SafeIssueEntry]:
-        """Return issues that are currently active."""
-        return [issue for issue in self.issues if issue.active]
-
-    def async_dismissed_issues(self) -> list[SafeIssueEntry]:
-        """Return issues the user has dismissed."""
-        return [issue for issue in self.issues if issue.dismissed_version is not None]
-
-
-@dataclass(frozen=True, slots=True)
-class SafeNotificationRegistry:
-    """Read-only facade over the frozen persistent-notification snapshot."""
-
-    notifications: list[SafeNotificationEntry]
-
-    def async_get_notifications(self) -> list[SafeNotificationEntry]:
-        """Return all persistent notifications."""
-        return list(self.notifications)
-
-    def async_get_notification(self, notification_id: str) -> SafeNotificationEntry | None:
-        """Return the persistent notification for ``notification_id``, or None."""
-        for notification in self.notifications:
-            if notification.notification_id == notification_id:
-                return notification
-        return None
-
-
-@dataclass(frozen=True, slots=True)
-class SafeConfigEntries:
-    """Read-only config-entries facade mirroring HA list/get methods."""
-
-    entries: list[SafeConfigEntry]
-
-    def async_entries(self, domain: str | None = None) -> list[SafeConfigEntry]:
-        """Return all entries, optionally filtered by ``domain`` (HA parity)."""
-        if domain is None:
-            return list(self.entries)
-        return [entry for entry in self.entries if entry.domain == domain]
-
-    def async_get_entry(self, entry_id: str) -> SafeConfigEntry | None:
-        """Return the entry for ``entry_id``, or None (HA parity)."""
-        for entry in self.entries:
-            if entry.entry_id == entry_id:
-                return entry
-        return None

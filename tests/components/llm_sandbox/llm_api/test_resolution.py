@@ -133,9 +133,6 @@ def _snapshot(state_specs: Sequence[tuple[str, str | None]]) -> HomeSnapshot:
         ),
         labels={},
         categories={},
-        issues=[],
-        notifications=[],
-        config_entries=[],
         services_schema={},
     )
 

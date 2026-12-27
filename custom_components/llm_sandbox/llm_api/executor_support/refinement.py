@@ -160,8 +160,7 @@ def _refine_hass_data(_kind: str, message: str, code: str, _snapshot: HomeSnapsh
     return (
         "AttributeError",
         "hass.data is not available in the sandbox. Use the exposed read surfaces instead: "
-        "states, registry facades (er/dr/ar/fr/lr/cr), repairs, persistent_notifications, "
-        "config_entries, or the get_history/get_statistics/get_logbook tools.",
+        "states, registry facades (er/dr/ar/fr/lr/cr), or the get_history/get_statistics/get_logbook tools.",
         None,
     )
 
@@ -356,13 +355,6 @@ _HASS_DATA_GENERIC_HINT = (
 
 
 _HASS_DATA_HINTS: dict[str, str] = {
-    "persistent_notification": "Persistent notifications are read with "
-    "persistent_notifications.async_get_notifications().",
-    "persistent_notifications": "Persistent notifications are read with "
-    "persistent_notifications.async_get_notifications().",
-    "repair": "Repairs are read with repairs.async_active_issues() or repairs.async_issues().",
-    "repairs": "Repairs are read with repairs.async_active_issues() or repairs.async_issues().",
-    "issue_registry": "Repairs issues are read with repairs.async_active_issues() or repairs.async_issues().",
     "entity_registry": "Entity registry data is read with the er or entity_registry facade.",
     "device_registry": "Device registry data is read with the dr or device_registry facade.",
     "area_registry": "Area registry data is read with the ar or area_registry facade.",
@@ -373,7 +365,6 @@ _HASS_DATA_HINTS: dict[str, str] = {
     "history": "History data is read with the get_history tool.",
     "statistics": "Statistics data is read with the get_statistics tool.",
     "logbook": "Logbook data is read with the get_logbook tool.",
-    "config_entries": "Config entries are read with config_entries.async_entries('<domain>').",
     "automation": _HASS_DATA_GENERIC_HINT,
     "script": _HASS_DATA_GENERIC_HINT,
     "mqtt": _HASS_DATA_GENERIC_HINT,
@@ -414,9 +405,6 @@ _RECORD_FRIENDLY_NAMES: dict[str, str] = {
     "SafeFloorEntry": "floor",
     "SafeLabelEntry": "label",
     "SafeCategoryEntry": "category",
-    "SafeIssueEntry": "issue",
-    "SafeNotificationEntry": "notification",
-    "SafeConfigEntry": "config entry",
     "SafeContext": "context",
     "SafeDate": "date value",
     "SafeDateTime": "datetime value",

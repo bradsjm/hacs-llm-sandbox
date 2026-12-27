@@ -125,27 +125,6 @@ _ENTITY_ENTRY_FIELDS: tuple[str, ...] = (
     "translation_key",
     "has_entity_name",
 )
-_ISSUE_FIELDS: tuple[str, ...] = (
-    "issue_id",
-    "domain",
-    "severity",
-    "active",
-    "dismissed_version",
-    "translation_key",
-    "translation_placeholders",
-    "created",
-)
-_NOTIFICATION_FIELDS: tuple[str, ...] = ("notification_id", "title", "message", "created_at")
-_CONFIG_ENTRY_FIELDS: tuple[str, ...] = (
-    "entry_id",
-    "domain",
-    "title",
-    "source",
-    "state",
-    "unique_id",
-    "disabled_by",
-    "reason",
-)
 _BUILTINS: tuple[str, ...] = (
     "len",
     "sum",
@@ -194,12 +173,12 @@ def _render_readable_catalog() -> str:
             "execute_home_code call; call again to observe changes. Discover real IDs and names from visible data; "
             "instruction placeholders such as <entity_id> are not real IDs.\n"
             "- Await hass.history(...), hass.query(...), hass.logbook(...), hass.energy(...), and enabled hass.services.async_call(...). "
-            "State, registry, config, repairs, notification, and service-catalog reads are synchronous despite async_-style names. "
+            "State, registry, config, and service-catalog reads are synchronous despite async_-style names. "
             "Final output must be serializable: assign result or end with a bare expression. print() is captured in printed.",
             "## Globals and frozen time\n"
             "- Pre-bound globals: hass (frozen facade with states, services, and config metadata), states (hass.states), "
             "now (ISO snapshot time), date, datetime, llm_context, "
-            f"{_items(_REGISTRY_ALIASES)}, repairs, persistent_notifications, config_entries. hass.config exposes "
+            f"{_items(_REGISTRY_ALIASES)}. hass.config exposes "
             "location_name, latitude, longitude, elevation, time_zone, language, country, currency, internal_url, "
             f"external_url, and units: {_items(_CONFIG_UNITS)}; it is not live Home Assistant.\n"
             "- llm_context fields: "
@@ -237,20 +216,6 @@ def _render_readable_catalog() -> str:
             f"- Category: {_items(_CATEGORY_FIELDS)}.\n"
             f"- Device: {_items(_DEVICE_FIELDS)}.\n"
             f"- Entity entry: {_items(_ENTITY_ENTRY_FIELDS)}.",
-            "## Repairs\n"
-            "- repairs is read-only: repairs.async_issues(), repairs.async_active_issues(), repairs.async_dismissed_issues(), "
-            "repairs.async_issues_for_domain('<domain>'), repairs.async_issues_by_severity('<severity>'), "
-            "repairs.async_get_issue('<domain>', '<issue_id>').\n"
-            f"- Issue fields: {_items(_ISSUE_FIELDS)}; severity is critical/error/warning or None.",
-            "## Persistent notifications\n"
-            "- persistent_notifications is a read-only notification-store view: persistent_notifications.async_get_notifications() and "
-            "persistent_notifications.async_get_notification('<notification_id>'). Prefer it over hass.states.async_all('persistent_notification'), "
-            "whose states may be hidden by scope.\n"
-            f"- Notification fields: {_items(_NOTIFICATION_FIELDS)}.",
-            "## Config entries\n"
-            "- config_entries is read-only and secret-stripped: config_entries.async_entries('<domain>') and "
-            "config_entries.async_get_entry('<entry_id>'). Credentials are never exposed.\n"
-            f"- Entry fields: {_items(_CONFIG_ENTRY_FIELDS)}.",
             "## Service catalog reads\n"
             "- hass.services.has_service('<domain>', '<service>') -> bool. "
             "async_services_for_domain('<domain>') returns per-service supports_response (none/optional/only), fields "
@@ -276,11 +241,11 @@ def _render_compact_catalog() -> str:
             "## Snapshot/output\n"
             "- Fresh frozen visible snapshot per call; service calls do not update same-call reads. Discover visible IDs/names; "
             "<entity_id> is a placeholder. Await hass.history(...),hass.query(...),hass.logbook(...),hass.energy(...),enabled "
-            "hass.services.async_call(...); state/registry/config/repairs/notification/service-catalog reads sync. "
+            "hass.services.async_call(...); state/registry/config/service-catalog reads sync. "
             "Serializable result or final bare expression; print()->printed.",
             "## Globals/time\n"
             "- hass=frozen states/services/config facade; states=hass.states; now=ISO snapshot time; date/datetime; llm_context; "
-            f"{_items(_REGISTRY_ALIASES)}; repairs; persistent_notifications; config_entries. config: location_name,latitude,longitude,"
+            f"{_items(_REGISTRY_ALIASES)}. config: location_name,latitude,longitude,"
             "elevation,time_zone,language,country,currency,internal_url,external_url,units."
             f"{_items(_CONFIG_UNITS)}. Context: {_items(_CONTEXT_FIELDS)} via attr/get(). date/datetime: today/fromisoformat/"
             "now/utcnow/timestamp only; no live clock,timedelta,timezone,strftime,strptime,SafeDateTime subtraction; use numeric timestamps.",
@@ -301,16 +266,6 @@ def _render_compact_catalog() -> str:
             "use area.id,label.label_id,floor.floor_id.\n"
             f"- Area({_items(_AREA_FIELDS)}); Floor({_items(_FLOOR_FIELDS)}); Label({_items(_LABEL_FIELDS)}); "
             f"Category({_items(_CATEGORY_FIELDS)}); Device({_items(_DEVICE_FIELDS)}); Entity({_items(_ENTITY_ENTRY_FIELDS)}).",
-            "## Repairs\n"
-            "- repairs.async_issues()/repairs.async_active_issues()/repairs.async_dismissed_issues()/repairs.async_issues_for_domain(domain)/"
-            "repairs.async_issues_by_severity(severity)/repairs.async_get_issue(domain,issue_id). "
-            f"Issue: {_items(_ISSUE_FIELDS)}; severity=critical/error/warning|None.",
-            "## Notifications\n"
-            "- persistent_notifications.async_get_notifications()/persistent_notifications.async_get_notification(id); prefer to hidden persistent_notification "
-            f"states. Notification: {_items(_NOTIFICATION_FIELDS)}.",
-            "## Config entries\n"
-            "- Secret-stripped read-only config_entries.async_entries(domain)/async_get_entry(id); no credentials. "
-            f"Entry: {_items(_CONFIG_ENTRY_FIELDS)}.",
             "## Service catalog\n"
             "- hass.services.has_service(domain,service); async_services_for_domain(domain)->supports_response(none/optional/only),"
             "fields[{name,required,type_hint,description}],dynamic (true=non-exhaustive),{} unknown; "

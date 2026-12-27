@@ -128,9 +128,6 @@ def _snapshot(
         ),
         labels={},
         categories={},
-        issues=[],
-        notifications=[],
-        config_entries=[],
         services_schema=services_schema or {},
         services_target=services_target or {},
     )
