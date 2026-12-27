@@ -58,7 +58,8 @@ async def _run_code(
     )
     tool = ExecuteHomeCodeTool(entry.entry_id)
     tool_input = llm.ToolInput(id="", tool_name=TOOL_EXECUTE_HOME_CODE, tool_args={"code": code})
-    return cast(dict[str, object], await tool.async_call(hass, tool_input, llm_context))
+    result = await tool.async_call(hass, tool_input, llm_context)
+    return cast(dict[str, object], result.data)
 
 
 def _history_facade(

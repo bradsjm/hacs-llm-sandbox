@@ -11,11 +11,22 @@ from typing import cast
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import llm
+from homeassistant.util.json import JsonObjectType
 import probatio as vol
 
 from ...const import DOMAIN
 from ...runtime import SandboxConfigEntry, SandboxRuntime
 from ..errors import setup_error_payload
+
+
+def _tool_result(data: JsonObjectType) -> llm.ToolResult:
+    """Report failures to Core without changing the shared live and evaluation payloads."""
+    # Code reports its status under execution, while queries use a top-level error status.
+    execution = data.get("execution")
+    if isinstance(execution, dict):
+        return llm.ToolResult(data=data, error=execution["status"] != "ok")
+    return llm.ToolResult(data=data, error=data.get("status") == "error")
 
 
 def _bounded_list(

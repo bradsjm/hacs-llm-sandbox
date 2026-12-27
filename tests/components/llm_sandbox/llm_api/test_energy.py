@@ -2084,10 +2084,10 @@ async def test_direct_energy_tool_rebuilds_source_across_availability_races(
         hidden_result = await tool.async_call(hass, tool_input, context)
         reset_result = await tool.async_call(hass, tool_input, context)
 
-    assert hidden_result["status"] == "error"
-    assert cast(dict[str, object], hidden_result["error"])["key"] == "no_visible_energy_sources"
-    assert reset_result["status"] == "error"
-    assert cast(dict[str, object], reset_result["error"])["key"] == "energy_not_configured"
+    assert hidden_result.error
+    assert cast(dict[str, object], hidden_result.data["error"])["key"] == "no_visible_energy_sources"
+    assert reset_result.error
+    assert cast(dict[str, object], reset_result.data["error"])["key"] == "energy_not_configured"
     assert build_source.await_count == 2
 
 
@@ -2403,4 +2403,4 @@ async def _call_direct_energy_tool(
             device_id=None,
         ),
     )
-    return cast(dict[str, object], result)
+    return cast(dict[str, object], result.data)

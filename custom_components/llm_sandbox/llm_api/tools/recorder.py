@@ -17,6 +17,7 @@ from ...const import (
     DEFAULT_HISTORY_WINDOW_HOURS,
     DEFAULT_LOGBOOK_WINDOW_HOURS,
     DEFAULT_STATISTICS_WINDOW_HOURS,
+    DOMAIN,
     MAX_HISTORY_ATTRIBUTES,
     MAX_HISTORY_STATES,
     MAX_LOGBOOK_ENTRIES,
@@ -94,6 +95,7 @@ from ._support import (
     _omit_empty_optional_args,
     _require_loaded_entry_error,
     _require_sandbox_runtime,
+    _tool_result,
 )
 
 RECORDER_UNAVAILABLE = "recorder_unavailable"
@@ -374,6 +376,10 @@ def _iso_datetime(value: object) -> datetime:
 class _RecorderTool(llm.Tool):
     """Shared base for recorder-backed read-only tools."""
 
+    # Attribute this tool to the integration that registered the API.
+    integration = DOMAIN
+    # These queries never dispatch actions or access external services.
+    annotations = llm.ToolAnnotations(read_only=True, destructive=False, idempotent=True, open_world=False)
     name: str
     description: str
     parameters: vol.Schema
@@ -388,7 +394,7 @@ class _RecorderTool(llm.Tool):
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
         llm_context: llm.LLMContext,
-    ) -> JsonObjectType:
+    ) -> llm.ToolResult:
         # Schema validation FIRST: the eval path validates equivalently before
         # calling run_query, so both surfaces see identical invalid_tool_input errors.
         try:
@@ -397,15 +403,15 @@ class _RecorderTool(llm.Tool):
             mapped = tool_error_from_exception(err)
             if mapped is None:
                 raise
-            return recorder_error_envelope(*mapped)
+            return _tool_result(recorder_error_envelope(*mapped))
 
         if not recorder_available(hass):
-            return recorder_error_envelope(RECORDER_UNAVAILABLE, {})
+            return _tool_result(recorder_error_envelope(RECORDER_UNAVAILABLE, {}))
 
         setup_error = _require_loaded_entry_error(hass, self.entry_id)
         if setup_error is not None:
             key, placeholders = setup_error
-            return recorder_error_envelope(key, placeholders)
+            return _tool_result(recorder_error_envelope(key, placeholders))
         settings = _require_sandbox_runtime(hass, self.entry_id).settings
         # Build a fresh visible snapshot for every recorder tool call.
         snapshot = build_recorder_snapshot(
@@ -415,7 +421,7 @@ class _RecorderTool(llm.Tool):
         )
         deadline = time.monotonic() + settings.execution_timeout_seconds
         source = _production_recorder_source(hass, snapshot, deadline)
-        return await self.run_query(snapshot, data, source)
+        return _tool_result(await self.run_query(snapshot, data, source))
 
     async def run_query(
         self,

@@ -22,6 +22,7 @@ from homeassistant.util.json import JsonObjectType
 import probatio as vol
 
 from ...const import (
+    DOMAIN,
     MAX_ENERGY_FORECAST_SOURCES,
     MAX_ENERGY_SOURCE_RECORDS,
     MAX_ENERGY_STATISTIC_IDS,
@@ -57,7 +58,13 @@ from ..errors import RecoverableToolError, tool_error_envelope, tool_error_from_
 from ..executor_support.state import ExecutionState
 from ..prompts import build_get_energy_description
 from ._recorder_runtime import _await_deadline, _run_query, recorder_available
-from ._support import _bounded_list, _omit_empty_optional_args, _require_loaded_entry_error, _require_sandbox_runtime
+from ._support import (
+    _bounded_list,
+    _omit_empty_optional_args,
+    _require_loaded_entry_error,
+    _require_sandbox_runtime,
+    _tool_result,
+)
 
 type EnergyMetadataFetcher = Callable[[set[str]], Awaitable[dict[str, dict[str, object]]]]
 type EnergyStatisticsFetcher = Callable[
@@ -800,6 +807,10 @@ def _point_estimates(
 class GetEnergyTool(llm.Tool):
     """Return visibility-filtered Home Assistant Energy dashboard data."""
 
+    # Attribute this tool to the integration that registered the API.
+    integration = DOMAIN
+    # Queries do not dispatch actions, but forecasts can use external providers.
+    annotations = llm.ToolAnnotations(read_only=True, destructive=False, idempotent=True)
     name = TOOL_GET_ENERGY
     description = build_get_energy_description()
     parameters = ENERGY_QUERY_SCHEMA
@@ -814,15 +825,15 @@ class GetEnergyTool(llm.Tool):
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
         llm_context: llm.LLMContext,
-    ) -> JsonObjectType:
+    ) -> llm.ToolResult:
         """Validate, snapshot, build the safe source, and run the Energy query."""
         try:
             data = validate_energy_args(tool_input.tool_args)
         except RecoverableToolError as err:
-            return tool_error_envelope(err.key, err.placeholders)
+            return _tool_result(tool_error_envelope(err.key, err.placeholders))
         setup_error = _require_loaded_entry_error(hass, self.entry_id)
         if setup_error is not None:
-            return tool_error_envelope(*setup_error)
+            return _tool_result(tool_error_envelope(*setup_error))
         runtime = _require_sandbox_runtime(hass, self.entry_id)
         snapshot = build_recorder_snapshot(
             hass,
@@ -833,11 +844,11 @@ class GetEnergyTool(llm.Tool):
         try:
             source = await async_build_energy_source(hass, snapshot, deadline)
         except RecoverableToolError as err:
-            return tool_error_envelope(err.key, err.placeholders)
+            return _tool_result(tool_error_envelope(err.key, err.placeholders))
         except Exception as err:  # noqa: BLE001 - source races use the stable setup/query envelope
             mapped = tool_error_from_exception(err)
-            return tool_error_envelope(*(mapped or ("query_failed", {"error": type(err).__name__})))
-        return await self.run_query(data, source)
+            return _tool_result(tool_error_envelope(*(mapped or ("query_failed", {"error": type(err).__name__}))))
+        return _tool_result(await self.run_query(data, source))
 
     @staticmethod
     async def run_query(data: dict[str, object], source: EnergyQuerySource) -> JsonObjectType:

@@ -1311,8 +1311,9 @@ async def _call_tool(
         assistant=None,
         device_id=None,
     )
-    return await tool.async_call(
+    result = await tool.async_call(
         hass,
         llm.ToolInput(tool_name=tool_name, tool_args=tool_args),
         llm_context,
     )
+    return result.data

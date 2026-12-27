@@ -16,7 +16,7 @@ from homeassistant.helpers import llm
 from homeassistant.util.json import JsonObjectType
 import probatio as vol
 
-from ...const import TOOL_EXECUTE_HOME_CODE
+from ...const import DOMAIN, TOOL_EXECUTE_HOME_CODE
 from ...runtime import SandboxRuntime
 from ...snapshot import build_snapshot
 from ...snapshot.models import HomeSnapshot
@@ -27,7 +27,7 @@ from ..executor_support import ExecutionState
 from ..facades import build_llm_context
 from ..prompts import build_execute_home_code_description
 from ..sandbox_context import RuntimeContext
-from ._support import _require_loaded_entry_error, _require_sandbox_runtime
+from ._support import _require_loaded_entry_error, _require_sandbox_runtime, _tool_result
 from .energy import EnergyQuerySource, async_build_energy_source, run_energy_query
 from .recorder import (
     RECORDER_UNAVAILABLE,
@@ -48,6 +48,8 @@ type ToolArgs = dict[str, object]
 class ExecuteHomeCodeTool(llm.Tool):
     """Run bounded Home Assistant code in the Monty sandbox."""
 
+    # Attribute this tool to the integration that registered the API.
+    integration = DOMAIN
     name = TOOL_EXECUTE_HOME_CODE
     description = build_execute_home_code_description()
     parameters: vol.Schema = vol.Schema(
@@ -69,7 +71,7 @@ class ExecuteHomeCodeTool(llm.Tool):
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
         llm_context: llm.LLMContext,
-    ) -> JsonObjectType:
+    ) -> llm.ToolResult:
         # Schema validation FIRST: eval validates equivalently before calling
         # run_execute, so both surfaces see identical invalid_tool_input errors.
         try:
@@ -79,12 +81,12 @@ class ExecuteHomeCodeTool(llm.Tool):
             if mapped is None:
                 raise
             key, placeholders = mapped
-            return cast(JsonObjectType, setup_error_payload(key, placeholders))
+            return _tool_result(cast(JsonObjectType, setup_error_payload(key, placeholders)))
 
         setup_error = _require_loaded_entry_error(hass, self.entry_id)
         if setup_error is not None:
             key, placeholders = setup_error
-            return cast(JsonObjectType, setup_error_payload(key, placeholders))
+            return _tool_result(cast(JsonObjectType, setup_error_payload(key, placeholders)))
         sandbox_runtime = _require_sandbox_runtime(hass, self.entry_id)
         settings = sandbox_runtime.settings
         deadline = time.monotonic() + settings.execution_timeout_seconds
@@ -96,7 +98,7 @@ class ExecuteHomeCodeTool(llm.Tool):
             anchor_device_id=llm_context.device_id,
         )
         runtime = _production_runtime(hass, snapshot, llm_context, sandbox_runtime, deadline)
-        return await self.run_execute(snapshot, data, llm_context, runtime)
+        return _tool_result(await self.run_execute(snapshot, data, llm_context, runtime))
 
     async def run_execute(
         self,
