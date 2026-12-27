@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.8...v0.1.9) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency urllib3 to v2.8.0 [security] ([#14](https://github.com/bradsjm/hacs-llm-sandbox/issues/14)) ([e777020](https://github.com/bradsjm/hacs-llm-sandbox/commit/e77702062a92b2c8a182309dd1ceb0adf885d568))
+
 ## [0.1.8](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.7...v0.1.8) (2026-12-27)
 
 
