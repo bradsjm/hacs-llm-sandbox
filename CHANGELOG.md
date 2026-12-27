@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.0...v0.1.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency anyio to v4.14.2 [security] ([#8](https://github.com/bradsjm/hacs-llm-sandbox/issues/8)) ([ccb69d4](https://github.com/bradsjm/hacs-llm-sandbox/commit/ccb69d484e4c72b655cebfcc8ec8d795133d83e5))
+
 ## 0.1.0 (2026-12-27)
 
 
