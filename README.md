@@ -1,229 +1,285 @@
+<!-- markdownlint-disable-next-line MD041 -->
+<div align="center">
+
 # Assist Agent Sandbox
 
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-%3E%3D2026.12.3-41BDF5.svg)](https://www.home-assistant.io/)
-[![HACS](https://img.shields.io/badge/HACS-%3E%3D2.0.0-41BDF5.svg)](https://hacs.xyz/)
-[![Python](https://img.shields.io/badge/Python-%3E%3D3.14.2-blue.svg)](https://www.python.org/)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pyproject.toml)
-[![License](https://img.shields.io/github/license/bradsjm/hacs-llm-sandbox.svg)](LICENSE)
+**Ask Home Assistant what changed, how often, and how much energy you used.**
 
-**Assist Agent Sandbox** adds historical analysis, Energy dashboard queries, and local Python computation to Home Assistant's **Assist**.
+[![Home Assistant 2026.12.3 or later](https://img.shields.io/badge/Home%20Assistant-2026.12.3%2B-096482)](https://www.home-assistant.io/)
+[![HACS 2.0.0 or later](https://img.shields.io/badge/HACS-2.0.0%2B-096482)](https://hacs.xyz/)
+[![Validation status](https://img.shields.io/github/actions/workflow/status/bradsjm/hacs-llm-sandbox/validate.yml?branch=main&label=checks&color=096482)](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/.github/workflows/validate.yml)
+[![License](https://img.shields.io/github/license/bradsjm/hacs-llm-sandbox?color=096482)](LICENSE)
 
-The assistant can combine current states, entity history, long-term statistics, Energy dashboard data, and logbook activity. It can run bounded Python code and return an answer or call a gated service.
+**[Install with HACS](#install-with-hacs)** · [Examples](#examples) · [Configuration](#configuration) · [How It Works](#how-it-works) · [Docs](https://bradsjm.github.io/hacs-llm-sandbox/)
 
-It does all of this inside a [**minimal, secure Python interpreter written in Rust for use by AI**](https://github.com/pydantic/monty) that only ever sees a frozen, filtered copy of your home. It is **read-only by default**, and every safety boundary is opt-in.
+![Example: the garage door opened twice and is still open. The recorded states were closed, open, closed, open.](docs/garage.svg)
 
----
+</div>
 
-## EXPERIMENTAL STATUS
+Keep built-in Assist for everyday questions and device control. This custom integration lets your conversation
+agent combine current states with recorded history, Logbook activity, and Energy dashboard data. The agent can
+run short Python calculations locally, so you do not need to write a script for each question.
 
-This is an early **0.1.0** release. Treat it as an experimental preview.
+**Experimental preview (0.1.0).** The sandbox is read-only by default. This guide describes `main`, including
+[unreleased changes](CHANGELOG.md) such as Energy queries. [Upgrading an existing installation?](#upgrading)
 
-I wrote this to see how effective it would be to give a language model a python sandbox inside home assistant to increase the assist capabilities without needing hundreds of tools given that most language models have some knowledge already of the internals of Home Assistant to varying degrees. With a sufficiently capable model the results have been encouraging as proven out using the evals included. I am currently using this with my [local voice assistant](https://www.home-assistant.io/voice_control/).
+## Install with HACS
 
-Assist Agent Sandbox is designed to complement — not replace — Home Assistant's built-in Assist pipeline. Requests that built-in Assist can satisfy should use it first; the sandbox is for requests that need additional discovery, recorder access, computation, or composed conditional actions.
+You need **Home Assistant 2026.12.3+** (Python 3.14.2+), **HACS 2.0.0+**, and an Assist conversation agent
+that supports Home Assistant tools. Enable **Recorder** for the first example.
 
-This is **not designed as a general purpose tool**, for that there are some great MCP servers to allow coding harnesses (claude, codex etc.) access to Home Assistant including [ha-mcp](https://github.com/homeassistant-ai/ha-mcp) and [opencode add-on](https://github.com/magnusoverli/opencode).
-
-Full user and developer documentation is published with GitHub Pages from the source in [`docs-site/`](docs-site/). To preview it locally, run `pnpm install`, `pnpm build`, and `pnpm serve` from `docs-site/`.
-
----
-
-## What it gives Assist
-
-Enable the sandbox alongside Home Assistant's built-in Assist API to add up to five tools. The API always exposes `execute_home_code` for a loaded entry. Recorder enables `get_history` and `get_statistics`. `get_logbook` requires Recorder and Logbook. `get_energy` requires Recorder and a configured Energy dashboard.
-
-| Tool                    | What it's for                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`execute_home_code`** | Run a short Python snippet over current states and the entity, device, area, floor, label, and category registries. Combine these with history (`await hass.history(...)`), Energy data (`await hass.energy(...)`), activity (`await hass.logbook(...)`), or read-only SQL (`await hass.query(...)`).                                                          |
-| **`get_history`**       | Recorded **state history** — raw changes up to 24 hours, state summary modes (`aggregate`) such as transitions and time-in-state, or numeric analytics (`value_operations`, `group_by`, `bucket`, `where`, `order_by`, `limit`) up to 30 days. Declarative analytics include the resolved visible `scope.entity_ids`, even when no rows match.                 |
-| **`get_statistics`**    | Pre-aggregated **long-term statistics** (`mean`, `min`, `max`, `state`, `sum`) over a period. Up to 30 days.                                                                                                                                                                                                                                                   |
-| **`get_energy`**        | Dashboard-configured grid import/export, solar, batteries, gas, water, tracked-device usage, costs, compensation, current prices/rates, forecasts, comparisons, and bounded trends. It is offered only when recorder is available and the Energy dashboard is configured; a configuration with no sources visible to the assistant returns a structured error. |
-| **`get_logbook`**       | The **activity timeline** — what happened and why (e.g. "did the front door open after midnight?"). Up to 24 hours. Successful results include sorted resolved visible `scope.entity_ids` alongside entries, including empty and continuation pages.                                                                                                           |
-
-Use Home Assistant's built-in Assist tools for standard intents and direct device control. For requests that need the sandbox, use the matching recorder tool or `get_energy` for a direct answer. Independent direct reads can run in parallel. When recorder or Energy evidence depends on current state or registries, needs computation, drives a condition/action, or must be compared with another source, use one `execute_home_code` call with the corresponding `hass` facade instead. Scope direct reads rather than making discovery calls, and do not retrieve the same evidence twice.
-
-## Why you'd install it
-
-Examples of questions that benefit from the sandbox:
-
-- **Cross-device reasoning** — "Which lights are on in the living room, and what's drawing the most power right now?"
-- **Trend questions** — "What's the average bedroom humidity over the last day, and is it trending up?"
-- **Energy dashboard questions** — "How much grid energy did we use this week, how does that compare with last week, and which tracked device used the most?"
-- **Timeline questions** — "Did anyone open the garage after 10pm last night? Show me what happened."
-- **Discovery** — "List every Zigbee device assigned to the wrong room."
-
-The assistant figures out the answer itself — there's nothing for you to script per question.
-
-## Requirements
-
-- **Home Assistant 2026.12.3 or newer**, running on **Python 3.14.2+**.
-- **A conversation agent that supports tools**, set as your Assist agent (e.g. OpenAI, Google Gemini, Anthropic, or a capable local model). This integration provides the tools; your agent provides the brain.
-- **A strong, tool-calling model.** Because the assistant writes Python and decides which tool to use, model quality is the single biggest factor in how well this works. Cloud models cost money per call.
-- **Recorder enabled** for `get_history`, `get_statistics`, `get_logbook`, and `get_energy`; **Logbook enabled** for `get_logbook`; and a **configured Energy dashboard** for `get_energy`.
-
-## Installation
-
-1. In HACS, add this repository as a **custom repository** (type: _Integration_).
-2. Find **Assist Agent Sandbox** and install it.
+1. In HACS, add `https://github.com/bradsjm/hacs-llm-sandbox` as a **Custom repository** of type **Integration**.
+2. Install **Assist Agent Sandbox** in HACS.
 3. Restart Home Assistant.
-4. Go to **Settings → Devices & Services → Add Integration** and search for **Assist Agent Sandbox**.
-5. Confirm the name and assistant scope (it attaches to your default `conversation` assistant).
+4. Go to **Settings → Devices & services → Add integration** and select **Assist Agent Sandbox**.
+5. Confirm the **Name** and **Assistant scope**. The integration supports one entry for `conversation`.
+6. In your conversation agent settings, enable **Assist Agent Sandbox** alongside **Device control**.
+   If you chose a different name in step 5, select that name instead.
 
-### Upgrading an existing installation
+> [!WARNING]
+> **The sandbox does not redact attribute values.** Your model provider can receive sensitive data from visible
+> entities. Check Assist exposure and [visibility restrictions](#configuration) before you ask a question.
+> Exclude entities that contain access codes, tokens, or personal data.
 
-This release requires **Home Assistant 2026.12.3 or newer** and removes `get_automation`, `get_camera_image`, and the `repairs`, `persistent_notifications`, and `config_entries` sandbox globals. Use **Device control** for current states and direct control. The **Home Assistant** API can inspect automations for administrators. Do not enable that API on an agent used by voice satellites without a signed-in user. There is no built-in replacement for `get_camera_image`.
+### Try It in Assist
 
-## Enable for your conversation (Critical Step!)
+With at least one recorded light exposed to Assist, ask:
 
-Keep Home Assistant's built-in **Assist** tool set enabled, then also enable the **Assist Agent Sandbox** tool set in your conversation agent settings. The assistant should use native Assist for supported standard intents and direct device control, and use the sandbox only when the request needs capabilities the built-in path does not provide.
+> Which lights are on now and have switched on more than twice in the last hour?
+
+If your agent shows tool calls, look for `execute_home_code`. It can check the lights that are on now and count
+how often each switched on. An empty list can be correct. If the agent makes no tool call, check step 6.
+
+## Examples
+
+| Ask Assist                                                                                             | What the agent can use                                                  |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Which lights are on?                                                                                   | Built-in Assist. No sandbox needed.                                     |
+| Did the garage door open after 10 p.m. last night? Show me the timeline.                               | `get_logbook` for activity or `get_history` for state changes.          |
+| What was the average bedroom humidity over the last day? Is it rising?                                 | `get_statistics` for hourly measurements and trends.                    |
+| How much grid energy did we use this week compared with last week? Which tracked device used the most? | `get_energy` for dashboard totals and comparisons.                      |
+| Which living room lights are on, and which device there draws the most power?                          | `execute_home_code` to match rooms, states, and power sensors.          |
+| Which Zigbee devices have no area assigned?                                                            | `execute_home_code` to check visible devices against the area registry. |
+
+**Choose a model that can call tools and write Python.** Options include OpenAI, Google Gemini, Anthropic,
+and capable local models such as `gpt-oss-20b`. Model quality affects tool selection, code, and interpretation.
+Tool descriptions, inventory, and large results can increase token use and cloud costs.
+
+<details>
+<summary><b>Tool availability, query limits, and routing</b></summary>
+
+The agent can use `execute_home_code` whenever the entry is loaded. **Recorder** enables the other tools:
+
+- **`get_history`** returns up to 24 hours of raw changes. Summaries and numeric analysis cover up to 30 days.
+  Use `aggregate` for transitions or time in a state. Numeric queries support `value_operations`, `group_by`,
+  `bucket`, `where`, `order_by`, and `limit`. Analytics include the visible `scope.entity_ids` even for no matches.
+- **`get_statistics`** reads up to 30 days of long-term statistics (`mean`, `min`, `max`, `state`, `sum`).
+- **`get_logbook`** also requires **Logbook**. It returns up to 24 hours of activity. Successful pages include
+  sorted visible `scope.entity_ids`, even on empty pages and continuation pages.
+- **`get_energy`** also requires a **configured Energy dashboard**. It covers grid imports and exports, solar,
+  batteries, gas, water, tracked devices, costs, compensation, prices, rates, forecasts, comparisons, and trends.
+  If no configured source is visible to the assistant, the tool returns a structured error.
+
+Use built-in Assist first. For direct reads, specify the scope in the matching tool instead of making a separate
+call to discover entities. Independent reads can run in parallel. Use one `execute_home_code` call to combine
+sources, calculate a result, or decide whether to take an action. Avoid fetching the same data twice.
+
+</details>
 
 ## Configuration
 
-Open the integration's **Configure** dialog. Options are grouped into four sections.
+Open **Configure** on the integration entry. Start with actions off. This setting controls only sandbox calls;
+it does not disable built-in Assist actions.
 
-**Visibility restrictions** — what the sandbox can see.
+<details>
+<summary><b>Visibility restrictions</b></summary>
 
-| Option                              | Default | Meaning                                                                                                                   |
-| ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Restrict to Assist-exposed entities | On      | Only entities you've exposed to Assist are visible.                                                                       |
-| Exclude hidden entities             | On      | Entities marked hidden in the registry are dropped.                                                                       |
-| Exclude configuration entities      | On      | `config`-category entities are dropped.                                                                                   |
-| Include all diagnostic entities     | Off     | When off, only diagnostic entities with useful device classes are included. When on, every diagnostic entity is included. |
+| Option                              | Default | Effect                                                                         |
+| ----------------------------------- | ------- | ------------------------------------------------------------------------------ |
+| Restrict to Assist-exposed entities | On      | Only entities exposed to Assist can appear.                                    |
+| Exclude hidden entities             | On      | Skip entities hidden in the registry.                                          |
+| Exclude configuration entities      | On      | Skip entities in the `config` category.                                        |
+| Include all diagnostic entities     | Off     | Include only selected diagnostic device classes unless you enable this option. |
 
-**Action restrictions** — whether the assistant can _do_ things, not just read.
+Visibility filters limit what the model can see. They do not isolate code from Home Assistant.
+[How It Works](#how-it-works) explains that boundary.
 
-| Option                             | Default | Meaning                                                                                                     |
-| ---------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
-| Enable actions on visible entities | **Off** | Master switch. When off, every service call is rejected — the assistant is read-only.                       |
-| Allowed service domains            | Empty   | When actions are on, restrict calls to specific domains (e.g. `light`, `switch`). Leave empty to allow all. |
+</details>
 
-**Execution limits** — runaway protection.
+<details>
+<summary><b>Action restrictions and execution limits</b></summary>
 
-| Option                            | Default    | Range                                              |
-| --------------------------------- | ---------- | -------------------------------------------------- |
-| Maximum execution time            | 12 seconds | 3–30 s                                             |
-| Maximum service calls per request | 32         | 1–100 validated calls dispatched to Home Assistant |
+**Actions can operate real devices.** Restrict service domains before you enable actions. The model can make
+several service calls in one run.
 
-**Prompt** — the base instructions sent to the model. Every profile exposes the same capabilities; choose the amount of
-guidance appropriate for your model:
+| Option                              | Default | Effect or range                                                                                      |
+| ----------------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| Enable actions on visible entities  | Off     | Reject all sandbox service calls until enabled.                                                      |
+| Allowed service domains for actions | Empty   | **Empty allows all domains** when actions are on. Limit this to domains such as `light` or `switch`. |
+| Maximum execution time (seconds)    | 12      | 3 to 30 seconds.                                                                                     |
+| Maximum service calls per request   | 32      | 1 to 100 calls dispatched to Home Assistant.                                                         |
 
-| Profile      | Guidance level                                                                                           |
-| ------------ | -------------------------------------------------------------------------------------------------------- |
-| **Guided**   | Explicit tool routing and compact examples for models that benefit from step-by-step direction.          |
-| **Balanced** | The default: readable routing and execution guidance without tutorial examples.                          |
-| **Frontier** | A compact outcome contract for capable models that need less coaching and benefit from a smaller prompt. |
+</details>
 
-## How it works
+<details>
+<summary><b>Prompt profiles</b></summary>
 
-![Overview](./artifacts/overview.png)
+Change **Prompt → Base prompt profile** to adjust the instructions the model receives. All profiles have the
+same tools and safety limits.
 
-The safety model rests on two ideas: a **frozen snapshot** and an **isolated sandbox**.
+| Profile            | Guidance                                                             |
+| ------------------ | -------------------------------------------------------------------- |
+| Guided             | Explicit tool selection and short examples.                          |
+| Balanced (default) | Tool selection and execution instructions without tutorial examples. |
+| Frontier           | Compact instructions for models that need less guidance.             |
 
-1. **Every request builds a fresh snapshot.** The integration copies current states and registry records and filters entities according to your visibility settings. Code execution also receives the service catalog.
+</details>
 
-2. **Code runs inside Monty, an isolated Python sandbox.** The assistant's snippet never touches the _live_ Home Assistant object. It only receives safe, frozen copies built from the snapshot. Read-only SQL is executed against a per-run in-memory SQLite database populated from that snapshot and bounded recorder rows. Energy queries run through a private host-owned seam over a fresh, visibility-filtered Energy catalog; raw config-entry IDs and hidden or external statistic IDs never enter Monty. The sandbox has **no access** to your filesystem, the network, the event bus, authentication, your configuration files, or any OS/process APIs. Imports are limited to `json`, `math`, and `re`.
+## How It Works
 
-3. **Reads are always allowed; control is gated.** Reading state and history works out of the box. Calling services (turning things on/off) is **off by default**. When you enable it, every single call is re-checked against that request's snapshot: the domain must be allowed, the target must be visible, and it must fit within the service-call limit. Only validated calls dispatched through the private path count, including calls that then fail or time out; reads and pre-dispatch blocks do not. Calls run through a private path that never hands the live Home Assistant object to the sandbox.
+**Each tool call starts with a fresh snapshot.** The integration copies states and registry records and applies
+your visibility settings. For code, it also supplies a service catalog. If a service changes a device, the
+snapshot still shows its earlier state. The agent must call the tool again to see the change.
 
-4. **A forgiveness layer fixes common mistakes.** The assistant's code passes through a normalization step that silently repairs harmless variations — a missing `await`, an imported `datetime`, a forgotten `result =` — so the assistant succeeds on the first try instead of burning retries (and tokens) on trivial errors. When the tool has already offered or applied entity-id guidance in the same conversation, it can also prefer that still-visible entity in later resolution and transparently report remembered literal rewrites in `resolutions`.
+**Python runs locally in [Monty](https://github.com/pydantic/monty).** This isolated interpreter runs a subset
+of Python and accepts only `json`, `math`, and `re` imports. Code sees frozen records. It cannot access live
+Home Assistant objects or registries, the event bus, authentication, configuration files, the filesystem,
+the network, or operating system and process APIs.
 
-Snapshot records and `llm_context` support read-only mapping-style access such as `state.get("state")`, `state.get("attributes")`, and `llm_context.keys()`. They do not expose mapping mutation methods.
+**Home Assistant handles enabled actions.** Before it dispatches a service call, the integration checks the
+service, allowed domain, visible targets, response mode, and remaining call limit. Dispatched calls count even
+if they fail or time out. Reads and calls blocked before dispatch do not count.
 
-### Read-only (in-memory) SQL queries
+<details>
+<summary><b>Snapshot records, Python corrections, and architecture diagram</b></summary>
 
-- `execute_home_code` can call `await hass.query(sql, hours=N)` to run read-only SQLite over a fresh per-run in-memory database, **not Home Assistant's live recorder database.**
-- Awaitable facades inside `execute_home_code` are `await hass.history(...)`, `await hass.energy(...)`, `await hass.logbook(...)`, `await hass.query(...)`, and gated `await hass.services.async_call(...)`; state, registry, config, and service-catalog reads are synchronous. `hass.history(...)` returns a flat list of `{entity_id, when, state, value}` rows or flat analytics result dicts, not the standalone `get_history` envelope, cursor, or window; raw results above 1000 rows are capped and reported through top-level `overflow.history` plus a note. `hass.energy(...)` returns the same production-shaped Energy data used by `get_energy`, without exposing the live Home Assistant object. `hass.logbook(entity_ids=None, hours=None)` is bounded to 24 hours, 20 visible entities, and the newest 200 chronological entries; it has no cursor and requires recorder plus logbook runtime support.
-- It exposes visible `states` plus bounded recorder `history`, hourly `statistics`, and distinct 5-minute short-term `statistics_short_term`; `states.attributes` is JSON text queryable with SQLite JSON functions such as `json_extract()`.
-- History and statistics rows load only when referenced, and their scope can be narrowed with `entity_ids` or HA-native selectors (`area_id`, `floor_id`, `device_id`, `label_id`, `domain`).
-- For discoverability, the in-memory database also exposes recorder-compatible views: `states_meta`, `statistics_meta`, `state_history`, and `long_term_statistics` for hourly statistics.
+`execute_home_code` can read entity, device, area, floor, label, and category registries. Snapshot records and
+`llm_context` support read-only access such as `state.get("state")`, `state.get("attributes")`, and
+`llm_context.keys()`. They have no mapping methods that change the data.
 
-## Things to know before you install
+Before execution, the integration can correct common mistakes such as a missing `await`, an imported `datetime`,
+or a missing `result =`. If the tool suggested or resolved an entity ID earlier in the conversation, it can
+prefer that entity while it remains visible. It reports changes to remembered literal IDs in `resolutions`.
 
-- **You need a capable model.** This integration lives or dies by model quality. A weak model will write broken code, pick the wrong tool, or misread results. Budget for a strong cloud model, or run a strong local model that is capable of writing python code (e.g. gpt-oss-20b or better).
-- **It costs tokens.** Each turn that uses these tools sends tool definitions, snapshots, and (for history and statistics) potentially large payloads to your model provider. Expect higher per-conversation cost than plain Assist.
-- **Attribute values are exposed.** **No value redaction is performed.** If any visible entity carries sensitive data in its attributes (codes, tokens, personal info), the model will see every value. Use the visibility restrictions — and your Assist exposure settings — to keep sensitive entities out of scope.
-- **Visibility is filtering, not a hard security boundary.** The visibility settings reduce _what's exposed_ to the model; the actual isolation boundary is the Monty sandbox (no filesystem, network, live objects, or OS access). Don't rely on visibility toggles alone for sensitive environments.
-- **Actions are powerful — keep the allowlist tight.** If you turn actions on, the assistant can operate real devices. Restrict it to the domains you're comfortable with, and remember a capable model can chain many calls within one turn (bounded only by the service-call limit).
-- **The snapshot is frozen mid-request.** A service call made inside a code run won't be reflected in that same run's reads — the assistant is told this and should call the tool again to observe new state but simpler models may get confused.
-- **One entry per assistant.** The integration is scoped to your default `conversation` assistant; only one sandbox entry is supported at this time.
+![How the integration filters snapshots, corrects Python, isolates execution, and checks service calls.](artifacts/overview.png)
+
+</details>
+
+<details>
+<summary><b>Python calls and read-only SQL</b></summary>
+
+State, registry, configuration, and service catalog reads are synchronous. Use `await` for these calls:
+
+- `await hass.history(...)` returns a flat list of `{entity_id, when, state, value}` rows or flat analytics
+  dictionaries. It omits the `get_history` wrapper, cursor, and window. Raw results stop at 1,000 rows.
+  The tool reports truncation in `overflow.history` and adds a note.
+- `await hass.energy(...)` returns the same data as `get_energy`. The integration queries a fresh, filtered
+  Energy catalog outside Monty. It excludes raw config entry IDs and hidden or external statistic IDs from Monty.
+- `await hass.logbook(entity_ids=None, hours=None)` requires Recorder and Logbook. It returns the newest 200
+  entries in chronological order for up to 20 visible entities over 24 hours. It has no cursor.
+- `await hass.services.async_call(...)` requests a service call subject to the action restrictions.
+- `await hass.query(sql, hours=N)` runs read-only SQL on a new in-memory SQLite database for each run.
+  **It does not query the live Recorder database directly.**
+
+SQLite exposes visible `states`, recorded `history`, hourly `statistics`, and five-minute `statistics_short_term`.
+Use `json_extract()` on `states.attributes` to read JSON values. The integration loads history and statistics
+only when a query references them. Limit the scope with `entity_ids`, `area_id`, `floor_id`, `device_id`,
+`label_id`, or `domain`. Recorder-compatible views include `states_meta`, `statistics_meta`, `state_history`,
+and `long_term_statistics` (hourly).
+
+</details>
+
+## Upgrading
+
+The current code requires **Home Assistant 2026.12.3 or later**. It removes `get_automation`, `get_camera_image`,
+and the `repairs`, `persistent_notifications`, and `config_entries` sandbox globals.
+
+Use **Device control** for current states and direct control. Administrators can inspect automations through
+the **Home Assistant** API. Do not enable that API on an agent used by voice satellites without a signed-in user.
+There is no built-in replacement for `get_camera_image`.
 
 ## Development
 
-This is a community integration. To contribute, set up a dev environment, or report issues, see [CONTRIBUTING.md](CONTRIBUTING.md) and the [issue tracker](https://github.com/bradsjm/hacs-llm-sandbox/issues).
+See [Contributing](CONTRIBUTING.md) for setup and [the issue tracker](https://github.com/bradsjm/hacs-llm-sandbox/issues)
+to report a problem.
 
-Documentation source lives under [`docs-site/docs/`](docs-site/docs/). Build it with `pnpm build` from `docs-site/` before changing docs navigation, Docusaurus config, or source-grounded behavior pages.
+<details>
+<summary><b>Why a sandbox?</b></summary>
 
-Eval runs for the dev-only `llm_sandbox_evals` package create `manifest.json`
-under `eval_data/runs/<run_id>/` before model calls. Complete scoring-v9 runs
-write `report.json` and `report.html`; cancelled or failed runs write a typed
-`partial.json` journal instead, which is not a report and has no HTML/resume
-path. v8 and older artifacts are rejected without compatibility. The 17-case
-corpus spans direct, discovery, service-data, conditional, ambiguity,
-tool-contract, and read-answer categories with effect, tool-call, and answer
-oracles. Reports preserve provider model IDs and show resolved reasoning
-variants, quality (`correct/scored`), coverage (`scored/total`), canonical
-Wilson 95% intervals, category slices, and operational causes.
+I built this experiment to see whether a model could use its knowledge of Home Assistant and Python to answer
+new questions without a separate tool for each one. I use it with my
+[local voice assistant](https://www.home-assistant.io/voice_control/).
 
-The eval harness does not invoke or benchmark Home Assistant's built-in Assist pipeline. Its results measure the sandbox tool set in isolation and should be interpreted only for requests that require sandbox capabilities after Assist-first routing.
-TTY runs render one human stderr summary; redirected runs or `--machine` emit
-deterministic KV. `python -m llm_sandbox_evals report <run_id> --html`
-regenerates the complete report without model calls.
-`python -m llm_sandbox_evals report <run_id> --markdown` similarly writes a
-deterministic Markdown report. Canonical requests define the primary
-leaderboard; paraphrase cells and task robustness remain distinct views.
-The optional singular `eval --judge-model MODEL` uses the same model-ID
-normalization as `--models` (bare IDs become `openai-chat:...`; provider-
-prefixed IDs are preserved; normalized `stub` is rejected). The judge has two
-gates: a separately authored case must set `judge_code: true`, and the run
-must provide the judge model. Five current complex-code cases are opted in:
-`discover_utility_room_lights` (area discovery and coordinated multi-target
-action), `discover_basement_ceiling_lights` (large inventory area/name
-filtering and twelve targets), `condition_history_change_turn_off` (history
-processing and conditional action), `no_action_history_no_recent_change`
-(history processing and conditional no-op), and
-`ambiguous_logic_living_room_recent` (comparing recent histories across
-candidates). All other current cases omit `judge_code` and remain false. With
-`--judge-model`, the judge is invoked only for cells from those five selected
-cases; without the model, no cells are judged:
+For general access from coding agents such as Claude or Codex, see
+[ha-mcp](https://github.com/homeassistant-ai/ha-mcp) or the [OpenCode add-on](https://github.com/magnusoverli/opencode).
+
+</details>
+
+<details>
+<summary><b>Preview the documentation</b></summary>
+
+GitHub Pages publishes the [documentation](https://bradsjm.github.io/hacs-llm-sandbox/) from
+[`docs-site/docs/`](docs-site/docs/). Build the site before changing navigation, Docusaurus configuration,
+or pages that describe runtime behavior.
+
+```bash
+cd docs-site
+pnpm install
+pnpm build
+pnpm serve
+```
+
+</details>
+
+<details>
+<summary><b>Run evaluations and interpret reports</b></summary>
+
+The development-only [evaluation harness](llm_sandbox_evals/README.md) tests the sandbox in isolation.
+It does not run or benchmark built-in Assist. Interpret results only for requests that need sandbox tools.
+
+The [cases](llm_sandbox_evals/data/cases.yaml) cover direct requests, discovery, service data, conditions,
+ambiguity, combined actions, tool contracts, and read answers. The harness checks effects, tool calls, or answers. Canonical
+requests determine the leaderboard. Reports show paraphrases and task robustness separately.
+
+Each run creates `eval_data/runs/<run_id>/manifest.json` before any model call. Completed scoring-v9 runs write
+`report.json` and `report.html`. The harness rejects v8 and earlier artifacts. Cancelled or failed runs write a
+`partial.json` journal. You cannot resume a partial run or render its journal as HTML.
+
+Reports include provider model IDs, reasoning variants, quality (`correct/scored`), coverage (`scored/total`),
+Wilson 95% intervals, category results, and causes of operational failures. Interactive runs show a summary on
+standard error. Redirect output or add `--machine` for deterministic key-value output.
+
+To regenerate a completed report without model calls, set `RUN_ID` to its directory name under `eval_data/runs/`:
+
+```bash
+uv run --group dev --group evals python -m llm_sandbox_evals report "$RUN_ID" --html
+uv run --group dev --group evals python -m llm_sandbox_evals report "$RUN_ID" --markdown
+```
+
+The [optional code judge](llm_sandbox_evals/README.md#optional-code-quality-judge) requires both `judge_code: true`
+on the case and `--judge-model MODEL` on the run. It checks how the model used Python, including the scope of
+reads, local computation, round trips, and output size. It cannot change scores, ranking, coverage, or verdicts.
+The evaluation guide lists the selected cases, model ID rules, evidence limits, and report fields.
 
 ```bash
 uv run --group dev --group evals python -m llm_sandbox_evals eval \
   --models gpt-4o-mini --judge-model gpt-5.4
 ```
 
-The advisory judge assesses complete `execute_home_code` trajectories as
-ephemeral request-scoped glue code, prioritizing effective task contribution,
-few model/tool round trips, scoped reads, in-sandbox work, and compact useful
-output rather than production-code style. Its bounded context includes every
-code call, runtime output/action/resolution evidence, relevant interleaved
-non-code tool calls, and the trusted deterministic outcome. If complete source
-or action evidence cannot fit, judging is unavailable rather than partial.
-Judge results and native failures do not change deterministic scoring. Rich Activity is
-visible from lane creation as phase-colored `queued`; judged lanes remain
-active through transient `judging`, and narrow layouts retain Activity while
-dropping Variant. After a completed interactive judged run, the durable Rich
-final conditionally appends a separate `Code judge · advisory` panel sourced
-from the completed native report. It shows judge model/rubric identity, overall
-requested/available counts, pass rate, mean score, evaluator-failure and
-unavailable counts, per-candidate/model-variant aggregates, and a bounded
-five-item needs-attention preview with overflow. The preview uses fixed
-classifications and only the safe evaluator error type; it never renders judge
-reasons, provider messages, stacktraces, or request/code/tool payloads. Full
-judge reasons remain in HTML/Markdown/report.json. The panel does not affect
-deterministic quality, ranking, coverage, or verdict; machine KV remains
-judge-free. Transient phase/activity data is not persisted to reports or
-artifacts and is not rendered in machine output.
+During a run, **Activity** shows the phase, from `queued` through `judging` for selected cases. Narrow terminals
+keep **Activity** and hide **Variant**. The final **Code judge · advisory** panel summarizes results and flags
+cases for review. Full reasons appear in HTML, Markdown, and `report.json`. Machine output omits judge details.
+
+</details>
 
 ## Support
 
-- [Documentation](https://bradsjm.github.io/hacs-llm-sandbox/)
-- [Source](https://github.com/bradsjm/hacs-llm-sandbox)
-- [Report an issue](https://github.com/bradsjm/hacs-llm-sandbox/issues)
-- [Changelog](CHANGELOG.md)
-- Licensed under the [LICENSE](LICENSE).
+[Documentation](https://bradsjm.github.io/hacs-llm-sandbox/) · [Source](https://github.com/bradsjm/hacs-llm-sandbox) · [Report an issue](https://github.com/bradsjm/hacs-llm-sandbox/issues) · [Changelog](CHANGELOG.md) · [Apache 2.0 license](LICENSE)
 
-## Acknowledgements
+### Acknowledgements
 
-- Thanks to the developers of Home Assistant for the amazing platform.
-- This code is only possible due to the Monty (Python) sandbox by [pydantic](https://github.com/pydantic/monty).
-- Significant assistance with design and coding provided by GPT-5.5 ([OpenAI](https://openai.com/)) using OpenCode-AI ([opencode.ai](https://opencode.ai/)) under supervision.
+Thanks to the Home Assistant developers and to Pydantic for [Monty](https://github.com/pydantic/monty).
+[OpenAI](https://openai.com/) GPT-5.5 assisted with design and coding through [OpenCode](https://opencode.ai/)
+under human supervision.
+
+[Back to top](#assist-agent-sandbox)
