@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.9...v0.1.10) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency virtualenv to v21.14.13 [security] ([#30](https://github.com/bradsjm/hacs-llm-sandbox/issues/30)) ([641571f](https://github.com/bradsjm/hacs-llm-sandbox/commit/641571f94256a11fe5d10072f67fc6a59caf1f8e))
+
 ## [0.1.9](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.8...v0.1.9) (2026-12-27)
 
 
