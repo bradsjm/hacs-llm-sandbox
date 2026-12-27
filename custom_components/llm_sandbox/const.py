@@ -3,7 +3,8 @@
 from typing import Final
 
 DOMAIN: Final = "llm_sandbox"
-DEFAULT_NAME: Final = "Assistant Sandbox"
+# Match the default tool set name to the integration name shown during setup.
+DEFAULT_NAME: Final = "Assist Agent Sandbox"
 DEFAULT_ASSISTANT: Final = "conversation"
 
 CONF_ASSISTANT: Final = "assistant"

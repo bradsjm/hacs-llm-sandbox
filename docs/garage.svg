@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 184" width="880" height="184" role="img" aria-labelledby="title desc">
+  <title id="title">Garage door history</title>
+  <desc id="desc">The door started closed, opened, closed, and opened again. It is still open.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="0.4">
+      <stop stop-color="#103952"/>
+      <stop offset="1" stop-color="#0c2139"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#ffcf79"/>
+      <stop offset="1" stop-color="#ffcf79" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="880" height="184" rx="18" fill="url(#sky)"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#1b5470" d="M24 138V88l71-44 71 44v50Z"/>
+    <path d="M17 90 95 41l78 49M35 138V89l60-37 60 37v49" fill="none" stroke="#97e4ff" stroke-width="4"/>
+    <path fill="#0c2139" d="M51 87h88v51H51z"/>
+    <path fill="#60c6ec" d="M51 87h88v12H51z"/>
+    <path d="M51 93h88" stroke="#103952" stroke-width="2"/>
+    <path d="M79 74h32" stroke="#ffdf9e" stroke-width="5"/>
+    <path d="M78 78h34l10 9H68zM51 138h88l32 26H19z" fill="url(#light)"/>
+    <path d="M20 138h150" fill="none" stroke="#97e4ff" stroke-width="3"/>
+    <path d="M602 63h247M602 125h247" stroke="#6892aa" stroke-dasharray="3 7"/>
+    <path d="M651 125V63h62v62m69 0V63h62v62" fill="#184b5e"/>
+    <path d="M602 125h49V63h62v62h69V63h62" fill="none" stroke="#67e8d2" stroke-width="5"/>
+    <circle cx="844" cy="63" r="12" fill="#67e8d2" opacity=".2"/>
+    <circle cx="844" cy="63" r="6" fill="#67e8d2"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="202" y="63" fill="#c4e4f5" font-size="23">Did the garage door open?</text>
+    <text x="201" y="113" fill="#ffffff" font-size="31" font-weight="700">Twice. It’s still open.</text>
+    <g text-anchor="end" fill="#c4e4f5" font-size="20">
+      <text x="584" y="70">Open</text>
+      <text x="584" y="132">Closed</text>
+    </g>
+  </g>
+</svg>
