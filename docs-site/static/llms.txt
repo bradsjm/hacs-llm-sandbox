@@ -1,11 +1,11 @@
 # Assist Agent Sandbox
 
-> Documentation for a Home Assistant custom integration that exposes Assist LLM tools for bounded Python reasoning, recorder queries, logbook lookup, camera frames, and gated service actions.
+> Documentation for a Home Assistant custom integration that exposes Assist LLM tools for bounded Python reasoning, recorder queries, Energy dashboard queries, logbook lookup, and gated service actions.
 
 ## Start here
 
 - [Introduction](/hacs-llm-sandbox/): What the integration does and where to begin.
-- [Prerequisites](/hacs-llm-sandbox/installation/prerequisites): Required Home Assistant, HACS, recorder, logbook, camera, and model capabilities.
+- [Prerequisites](/hacs-llm-sandbox/installation/prerequisites): Required Home Assistant, HACS, recorder, Energy, logbook, and model capabilities.
 - [Install with HACS](/hacs-llm-sandbox/installation/install-with-hacs): Installation workflow for a custom HACS integration.
 - [Enable in Assist](/hacs-llm-sandbox/installation/enable-in-assist): Required tool-set enablement in the conversation agent.
 
@@ -22,8 +22,8 @@
 - [get_history](/hacs-llm-sandbox/reference/tools/get-history): State history queries.
 - [get_statistics](/hacs-llm-sandbox/reference/tools/get-statistics): Long-term statistics queries.
 - [get_logbook](/hacs-llm-sandbox/reference/tools/get-logbook): Activity timeline lookup.
-- [get_camera_image](/hacs-llm-sandbox/reference/tools/get-camera-image): Camera and image entity capture.
-- [Limits](/hacs-llm-sandbox/reference/limits): Current runtime, recorder, SQL, action, and image bounds.
+- [get_energy](/hacs-llm-sandbox/reference/tools/get-energy): Energy dashboard totals, trends, rates, forecasts, and comparisons.
+- [Limits](/hacs-llm-sandbox/reference/limits): Current runtime, recorder, Energy, SQL, and action bounds.
 
 ## Development
 

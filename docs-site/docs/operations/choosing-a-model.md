@@ -18,7 +18,6 @@ Assist Agent Sandbox works best with a model that is good at tool use, small Pyt
 
 - Strong long-context behavior for large snapshots.
 - Good recovery from tool errors and guidance.
-- Multimodal image understanding if you plan to use `get_camera_image`.
 - Careful planning before service actions.
 
 ## Evaluation approach

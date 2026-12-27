@@ -1,6 +1,6 @@
 ---
 title: Limits
-description: Runtime, recorder, SQL, service-call, and image limits.
+description: Runtime, recorder, Energy, SQL, and service-call limits.
 ---
 
 # Limits
@@ -25,8 +25,6 @@ The current limits are defined mainly in [`const.py`](https://github.com/bradsjm
 | SQL length | Up to 4000 characters. |
 | SQL result rows | Up to 500 rows. |
 | Loaded history/statistics rows for SQL | Up to 20000 rows. |
-| Camera target width | 384 to 1920 pixels, default 1280. |
-| Image attachment size | Up to 5 MiB. |
 | Energy source/device records | Up to 100 selected records per query; when validation is requested, the ceiling applies to all configured records. |
 | Energy statistic IDs | Up to 40 per primary or comparison query. |
 | Energy query points | Up to 12,000 per primary or comparison window. |

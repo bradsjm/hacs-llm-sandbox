@@ -15,11 +15,10 @@ A strong model is more likely to:
 - Write valid Python for the facade surface.
 - Recover from structured guidance.
 - Avoid over-broad action plans.
-- Interpret image results correctly when using cameras.
 
 ## Cost
 
-Tool definitions, prompts, snapshot data, recorder rows, and image attachments can increase per-conversation cost. Visibility settings and prompt profiles are the main knobs for reducing unnecessary context.
+Tool definitions, prompts, snapshot data, and recorder rows can increase per-conversation cost. Visibility settings and prompt profiles are the main knobs for reducing unnecessary context.
 
 ## Recommendation
 

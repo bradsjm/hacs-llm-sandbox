@@ -13,8 +13,6 @@ Depending on the tool flavor, a snapshot can include:
 
 - Current states.
 - Entity, device, area, floor, label, and category records.
-- Repairs and persistent notifications.
-- Secret-stripped config-entry metadata.
 - Service catalog and response-support metadata.
 - Indexes used for selector and target resolution.
 

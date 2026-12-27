@@ -7,13 +7,13 @@ description: First prompts to confirm the integration is working.
 
 After installing and enabling the tool set in your conversation agent, try questions that require cross-entity reasoning.
 
-## Read current state
+## Combine current state with history
 
 ```text
-Which lights are currently on, grouped by area?
+Which lights are on now and have switched on more than twice in the last hour?
 ```
 
-Expected behavior: the model should call `execute_home_code`, inspect `hass.states`, and summarize visible light entities.
+Expected behavior: the model should use `execute_home_code` to combine `hass.states` with `await hass.history(...)`. For a simple question about which lights are on now, use built-in Assist.
 
 ## Ask about history
 
@@ -30,14 +30,6 @@ What was the average bedroom humidity over the last 24 hours?
 ```
 
 Expected behavior: the model should use recorder-backed statistics if matching statistic IDs are visible and available.
-
-## Ask for a visual check
-
-```text
-Look at the front porch camera. Is there a package visible?
-```
-
-Expected behavior: the model should call `get_camera_image`. The model must be multimodal to interpret the image.
 
 ## If nothing happens
 

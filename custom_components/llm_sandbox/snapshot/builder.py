@@ -96,9 +96,7 @@ def _build_snapshot(
     if anchor_device_id is not None:
         device_ids.add(anchor_device_id)
     live_selected_devices = {
-        device_id: device
-        for device_id in device_ids
-        if (device := device_registry.async_get(device_id)) is not None
+        device_id: device for device_id in device_ids if (device := device_registry.async_get(device_id)) is not None
     }
 
     area_ids: set[str] = {device.area_id for device in live_selected_devices.values() if device.area_id}

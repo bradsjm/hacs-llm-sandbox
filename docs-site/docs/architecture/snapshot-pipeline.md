@@ -9,7 +9,7 @@ The snapshot pipeline converts live Home Assistant state into frozen, JSON-compa
 
 ## Build variants
 
-[`snapshot/builder.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/snapshot/builder.py) supports focused variants for full execution, recorder tools, and vision. Each variant includes only the records needed by that tool path.
+[`snapshot/builder.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/snapshot/builder.py) supports focused variants for full execution and recorder tools. Each variant includes only the records needed by that tool path.
 
 ## Visibility filtering
 
@@ -17,7 +17,7 @@ Visibility filters apply before records are exposed. Filtering can restrict to A
 
 ## Safe models
 
-[`snapshot/models.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/snapshot/models.py) defines the frozen safe record dataclasses. Config-entry records intentionally omit data, options, runtime state, and subentries because those can contain credentials or internal objects.
+[`snapshot/models.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/snapshot/models.py) defines the frozen safe record dataclasses.
 
 ## Indexes
 

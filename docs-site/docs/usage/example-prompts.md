@@ -21,10 +21,6 @@ Find sensors with unavailable or unknown state and summarize them by integration
 List visible battery sensors below 25 percent and include the device area.
 ```
 
-```text
-Are there any open repairs or persistent notifications I should handle?
-```
-
 ## History and statistics
 
 ```text
@@ -50,12 +46,6 @@ Show the front-door activity and the bedroom humidity average for the last day.
 ```
 
 These independent requests can use `get_logbook` and `get_statistics` in parallel.
-
-## Visual checks
-
-```text
-Check the front porch camera and tell me if there is a package.
-```
 
 ## Actions, only if enabled
 

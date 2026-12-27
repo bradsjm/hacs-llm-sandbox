@@ -5,7 +5,7 @@ description: Ask Assist questions over current state and Home Assistant registri
 
 # State And Registry Questions
 
-`execute_home_code` gives the model read facades for current states and registry-like data. This supports questions that require joining entities, devices, areas, floors, labels, repairs, persistent notifications, and secret-stripped config entries.
+`execute_home_code` gives the model read facades for current states and registry data. This supports questions that require joining entities, devices, areas, floors, labels, and categories.
 
 ## Example prompts
 
@@ -17,10 +17,6 @@ List every battery-powered device under 20 percent, grouped by area.
 Which entities are assigned to devices but have no area?
 ```
 
-```text
-What repairs are currently open, and which integration do they belong to?
-```
-
 ## Available patterns
 
 The facade intentionally mirrors familiar Home Assistant read shapes:
@@ -29,7 +25,7 @@ The facade intentionally mirrors familiar Home Assistant read shapes:
 - `hass.states.async_all()`
 - `hass.states.async_entity_ids("sensor")`
 - `er.async_get(hass)` for entity registry access
-- Registry instance methods for entity, device, area, floor, label, issue, notification, and config-entry records
+- Registry instance methods for entity, device, area, floor, label, and category records
 
 The state facade is implemented in [`facades/state.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/llm_api/facades/state.py). Registry facades are implemented in [`facades/registries.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/llm_api/facades/registries.py).
 

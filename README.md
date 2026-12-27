@@ -1,14 +1,14 @@
 # Assist Agent Sandbox
 
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-%3E%3D2026.6.4-41BDF5.svg)](https://www.home-assistant.io/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-%3E%3D2026.12.3-41BDF5.svg)](https://www.home-assistant.io/)
 [![HACS](https://img.shields.io/badge/HACS-%3E%3D2.0.0-41BDF5.svg)](https://hacs.xyz/)
 [![Python](https://img.shields.io/badge/Python-%3E%3D3.14.2-blue.svg)](https://www.python.org/)
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pyproject.toml)
 [![License](https://img.shields.io/github/license/bradsjm/hacs-llm-sandbox.svg)](LICENSE)
 
-**Assist Agent Sandbox** supercharges Home Assistant's **Assist** with a set of tools that let the AI read your home, reason over it, and answer the kinds of questions a single built-in intent never could.
+**Assist Agent Sandbox** adds historical analysis, Energy dashboard queries, and local Python computation to Home Assistant's **Assist**.
 
-Instead of only triggering hard-coded scenes or one service at a time, the assistant can look across your whole home — current states, entity history, long-term statistics, Energy dashboard data, the activity logbook, and even a live camera frame — write a small bit of logic, and give you a real answer or take a precise action.
+The assistant can combine current states, entity history, long-term statistics, Energy dashboard data, and logbook activity. It can run bounded Python code and return an answer or call a gated service.
 
 It does all of this inside a [**minimal, secure Python interpreter written in Rust for use by AI**](https://github.com/pydantic/monty) that only ever sees a frozen, filtered copy of your home. It is **read-only by default**, and every safety boundary is opt-in.
 
@@ -30,41 +30,36 @@ Full user and developer documentation is published with GitHub Pages from the so
 
 ## What it gives Assist
 
-Once enabled alongside Home Assistant's built-in Assist API, the assistant can call these additional tools during a conversation. Recorder-backed tools are offered only when Home Assistant's recorder integration is available; `get_energy` additionally requires a configured Energy dashboard, and `get_logbook` requires logbook runtime data.
+Enable the sandbox alongside Home Assistant's built-in Assist API to add up to five tools. The API always exposes `execute_home_code` for a loaded entry. Recorder enables `get_history` and `get_statistics`. `get_logbook` requires Recorder and Logbook. `get_energy` requires Recorder and a configured Energy dashboard.
 
-| Tool                    | What it's for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`execute_home_code`** | The assistant writes and runs a short Python snippet to read and reason over your home — current states, derived state join keys, the entity/device/area/floor/label registries, repairs, persistent notifications, secret-stripped config entries, bounded recorder history via `await hass.history(...)` (flat rows or analytics dicts), Energy dashboard data via `await hass.energy(...)`, activity via `await hass.logbook(...)`, and read-only SQL via `await hass.query(...)`. Use it when recorder or Energy data must be combined with current snapshot data, conditions, or actions. |
-| **`get_history`**       | Recorded **state history** — raw changes up to 24 hours, state summary modes (`aggregate`) such as transitions and time-in-state, or numeric analytics (`value_operations`, `group_by`, `bucket`, `where`, `order_by`, `limit`) up to 30 days. Declarative analytics include the resolved visible `scope.entity_ids`, even when no rows match.                                                                                                                                                                                                                                                 |
-| **`get_statistics`**    | Pre-aggregated **long-term statistics** (`mean`, `min`, `max`, `state`, `sum`) over a period. Up to 30 days.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **`get_energy`**        | Dashboard-configured grid import/export, solar, batteries, gas, water, tracked-device usage, costs, compensation, current prices/rates, forecasts, comparisons, and bounded trends. It is offered only when recorder is available and the Energy dashboard is configured; a configuration with no sources visible to the assistant returns a structured error.                                                                                                                                                                                                                                 |
-| **`get_logbook`**       | The **activity timeline** — what happened and why (e.g. "did the front door open after midnight?"). Up to 24 hours. Successful results include sorted resolved visible `scope.entity_ids` alongside entries, including empty and continuation pages.                                                                                                                                                                                                                                                                                                                                           |
-| **`get_automation`**    | Reads authorized automation summaries, optional administrator-only complete configuration, and optional recent automation-triggered Logbook runs. It is always offered; recorder and logbook are required only for runs.                                                                                                                                                                                                                                                                                                                                                                       |
-| **`get_camera_image`**  | Captures a **live frame** from a camera or image entity so a multimodal model can look at it ("what's on the front porch right now?"). **NOTE! This only works with the hacs-pydantic-ai component at this time.**                                                                                                                                                                                                                                                                                                                                                                             |
+| Tool                    | What it's for                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`execute_home_code`** | Run a short Python snippet over current states and the entity, device, area, floor, label, and category registries. Combine these with history (`await hass.history(...)`), Energy data (`await hass.energy(...)`), activity (`await hass.logbook(...)`), or read-only SQL (`await hass.query(...)`).                                                          |
+| **`get_history`**       | Recorded **state history** — raw changes up to 24 hours, state summary modes (`aggregate`) such as transitions and time-in-state, or numeric analytics (`value_operations`, `group_by`, `bucket`, `where`, `order_by`, `limit`) up to 30 days. Declarative analytics include the resolved visible `scope.entity_ids`, even when no rows match.                 |
+| **`get_statistics`**    | Pre-aggregated **long-term statistics** (`mean`, `min`, `max`, `state`, `sum`) over a period. Up to 30 days.                                                                                                                                                                                                                                                   |
+| **`get_energy`**        | Dashboard-configured grid import/export, solar, batteries, gas, water, tracked-device usage, costs, compensation, current prices/rates, forecasts, comparisons, and bounded trends. It is offered only when recorder is available and the Energy dashboard is configured; a configuration with no sources visible to the assistant returns a structured error. |
+| **`get_logbook`**       | The **activity timeline** — what happened and why (e.g. "did the front door open after midnight?"). Up to 24 hours. Successful results include sorted resolved visible `scope.entity_ids` alongside entries, including empty and continuation pages.                                                                                                           |
 
 Use Home Assistant's built-in Assist tools for standard intents and direct device control. For requests that need the sandbox, use the matching recorder tool or `get_energy` for a direct answer. Independent direct reads can run in parallel. When recorder or Energy evidence depends on current state or registries, needs computation, drives a condition/action, or must be compared with another source, use one `execute_home_code` call with the corresponding `hass` facade instead. Scope direct reads rather than making discovery calls, and do not retrieve the same evidence twice.
 
 ## Why you'd install it
 
-These tools turn Assist from a voice remote into something that actually _understands_ your home. Things that become possible:
+Examples of questions that benefit from the sandbox:
 
 - **Cross-device reasoning** — "Which lights are on in the living room, and what's drawing the most power right now?"
 - **Trend questions** — "What's the average bedroom humidity over the last day, and is it trending up?"
 - **Energy dashboard questions** — "How much grid energy did we use this week, how does that compare with last week, and which tracked device used the most?"
 - **Timeline questions** — "Did anyone open the garage after 10pm last night? Show me what happened."
 - **Discovery** — "List every Zigbee device assigned to the wrong room."
-- **Visual checks** — "Is there a package at the front door?" (with a multimodal model + camera)
-- **Diagnostics** — "What repairs are currently open, and are any critical?"
 
 The assistant figures out the answer itself — there's nothing for you to script per question.
 
 ## Requirements
 
-- **Home Assistant 2026.6.4 or newer**, running on **Python 3.14.2+**.
+- **Home Assistant 2026.12.3 or newer**, running on **Python 3.14.2+**.
 - **A conversation agent that supports tools**, set as your Assist agent (e.g. OpenAI, Google Gemini, Anthropic, or a capable local model). This integration provides the tools; your agent provides the brain.
 - **A strong, tool-calling model.** Because the assistant writes Python and decides which tool to use, model quality is the single biggest factor in how well this works. Cloud models cost money per call.
-- **Recorder enabled** for `get_history`, `get_statistics`, and `get_energy`; a **configured Energy dashboard** for `get_energy`; and **Logbook enabled** for `get_logbook`. Recorder and Logbook are on by default in Home Assistant.
-- For **`get_camera_image`**, a camera or image entity plus a **multimodal model** that can actually interpret the image.
+- **Recorder enabled** for `get_history`, `get_statistics`, `get_logbook`, and `get_energy`; **Logbook enabled** for `get_logbook`; and a **configured Energy dashboard** for `get_energy`.
 
 ## Installation
 
@@ -73,6 +68,10 @@ The assistant figures out the answer itself — there's nothing for you to scrip
 3. Restart Home Assistant.
 4. Go to **Settings → Devices & Services → Add Integration** and search for **Assist Agent Sandbox**.
 5. Confirm the name and assistant scope (it attaches to your default `conversation` assistant).
+
+### Upgrading an existing installation
+
+This release requires **Home Assistant 2026.12.3 or newer** and removes `get_automation`, `get_camera_image`, and the `repairs`, `persistent_notifications`, and `config_entries` sandbox globals. Use **Device control** for current states and direct control. The **Home Assistant** API can inspect automations for administrators. Do not enable that API on an agent used by unsigned-in voice satellites. There is no built-in replacement for `get_camera_image`.
 
 ## Enable for your conversation (Critical Step!)
 
@@ -120,7 +119,7 @@ guidance appropriate for your model:
 
 The safety model rests on two ideas: a **frozen snapshot** and an **isolated sandbox**.
 
-1. **Every request builds a fresh snapshot.** When the assistant calls a tool, the integration takes a point-in-time copy of your home's current states, all registries (entities, devices, areas, floors, labels), the service catalog, repairs, persistent notifications, and config entries. That snapshot is then narrowed by your visibility settings so only what you've allowed is included.
+1. **Every request builds a fresh snapshot.** The integration copies current states and registry records and filters entities according to your visibility settings. Code execution also receives the service catalog.
 
 2. **Code runs inside Monty, an isolated Python sandbox.** The assistant's snippet never touches the _live_ Home Assistant object. It only receives safe, frozen copies built from the snapshot. Read-only SQL is executed against a per-run in-memory SQLite database populated from that snapshot and bounded recorder rows. Energy queries run through a private host-owned seam over a fresh, visibility-filtered Energy catalog; raw config-entry IDs and hidden or external statistic IDs never enter Monty. The sandbox has **no access** to your filesystem, the network, the event bus, authentication, your configuration files, or any OS/process APIs. Imports are limited to `json`, `math`, and `re`.
 
@@ -141,8 +140,8 @@ Snapshot records and `llm_context` support read-only mapping-style access such a
 ## Things to know before you install
 
 - **You need a capable model.** This integration lives or dies by model quality. A weak model will write broken code, pick the wrong tool, or misread results. Budget for a strong cloud model, or run a strong local model that is capable of writing python code (e.g. gpt-oss-20b or better).
-- **It costs tokens.** Each turn that uses these tools sends tool definitions, snapshots, and (for history/cameras) potentially large payloads to your model provider. Expect higher per-conversation cost than plain Assist.
-- **Attribute values are exposed.** Beyond stripping credentials out of config-entry data, **no value redaction is performed.** If any visible entity carries sensitive data in its attributes (codes, tokens, personal info), the model will see every value. Use the visibility restrictions — and your Assist exposure settings — to keep sensitive entities out of scope.
+- **It costs tokens.** Each turn that uses these tools sends tool definitions, snapshots, and (for history and statistics) potentially large payloads to your model provider. Expect higher per-conversation cost than plain Assist.
+- **Attribute values are exposed.** **No value redaction is performed.** If any visible entity carries sensitive data in its attributes (codes, tokens, personal info), the model will see every value. Use the visibility restrictions — and your Assist exposure settings — to keep sensitive entities out of scope.
 - **Visibility is filtering, not a hard security boundary.** The visibility settings reduce _what's exposed_ to the model; the actual isolation boundary is the Monty sandbox (no filesystem, network, live objects, or OS access). Don't rely on visibility toggles alone for sensitive environments.
 - **Actions are powerful — keep the allowlist tight.** If you turn actions on, the assistant can operate real devices. Restrict it to the domains you're comfortable with, and remember a capable model can chain many calls within one turn (bounded only by the service-call limit).
 - **The snapshot is frozen mid-request.** A service call made inside a code run won't be reflected in that same run's reads — the assistant is told this and should call the tool again to observe new state but simpler models may get confused.

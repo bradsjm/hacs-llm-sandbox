@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Common setup, tool availability, recorder, camera, and action issues.
+description: Common setup, tool availability, recorder, Energy, and action issues.
 ---
 
 # Troubleshooting
@@ -11,15 +11,11 @@ Confirm the `Assist Agent Sandbox` tool set is enabled in your conversation agen
 
 ## Recorder tools are missing
 
-`get_history` and `get_statistics` are exposed only when recorder support is available. `get_logbook` also requires logbook runtime data. Confirm recorder and logbook are enabled in Home Assistant.
+`get_history` and `get_statistics` require Recorder. `get_logbook` requires Recorder and Logbook. `get_energy` requires Recorder and a configured Energy dashboard.
 
 ## A visible entity is missing
 
 Check the integration visibility settings and Home Assistant Assist exposure. Hidden entities, config-category entities, and many diagnostic entities are filtered by default.
-
-## Camera image capture fails
-
-Confirm the entity is visible, belongs to `camera` or `image`, and can provide an image in Home Assistant. Confirm your model is multimodal.
 
 ## Service calls are blocked
 

@@ -17,11 +17,10 @@ Without tools, Assist can only answer from the model's prompt context and the bu
 
 Tool availability depends on runtime support:
 
-- `execute_home_code` is the main tool.
-- Recorder tools require recorder support.
+- `execute_home_code` is always available for a loaded entry.
+- `get_history` and `get_statistics` require Recorder support.
 - Energy queries require recorder support and a configured Energy dashboard; a configuration with no visible sources returns a structured error.
-- Logbook requires logbook support.
-- Camera capture requires visible camera or image entities at call time.
+- `get_logbook` requires Recorder and Logbook support.
 
 ## Round-aware routing
 

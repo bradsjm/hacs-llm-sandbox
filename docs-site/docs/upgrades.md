@@ -9,6 +9,8 @@ Assist Agent Sandbox is currently an early `0.1.0` preview. Treat upgrades like 
 
 ## Before upgrading
 
+This release requires **Home Assistant 2026.12.3 or newer** and removes `get_automation`, `get_camera_image`, and the `repairs`, `persistent_notifications`, and `config_entries` sandbox globals. Use **Device control** for current states and direct control. The **Home Assistant** API can inspect automations for administrators. Do not enable that API on an agent used by unsigned-in voice satellites. There is no built-in replacement for `get_camera_image`.
+
 - Read [`CHANGELOG.md`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/CHANGELOG.md).
 - Review changes to action behavior before using actions.
 - Keep a note of your current visibility, action, execution-limit, and prompt settings.

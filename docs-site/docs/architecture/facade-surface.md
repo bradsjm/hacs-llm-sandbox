@@ -17,7 +17,7 @@ Snapshot records and `llm_context` also support read-only mapping-style reads: `
 
 ## Registry facades
 
-[`facades/registries.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/llm_api/facades/registries.py) mirrors common Home Assistant registry patterns, including `er.async_get(hass)` and instance methods over entity, device, area, floor, label, category, issue, notification, and config-entry records.
+[`facades/registries.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/llm_api/facades/registries.py) mirrors common Home Assistant registry patterns, including `er.async_get(hass)` and instance methods over entity, device, area, floor, label, and category records.
 
 ## Service facade
 

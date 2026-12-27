@@ -18,7 +18,7 @@ Errors are intended to be recoverable by the model. They usually include a stabl
 
 ## Common tool keys
 
-Stable keys include `invalid_tool_input`, setup-related keys, selector resolution keys, target visibility keys, recorder availability keys, and vision capture keys. The exact mappings live in [`llm_api/errors.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/llm_api/errors.py), [`tools/recorder.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/llm_api/tools/recorder.py), and [`tools/vision.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/llm_api/tools/vision.py).
+Stable keys include `invalid_tool_input`, setup-related keys, selector resolution keys, target visibility keys, and recorder or Energy availability keys. The exact mappings live in [`llm_api/errors.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/llm_api/errors.py) and [`tools/recorder.py`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/custom_components/llm_sandbox/llm_api/tools/recorder.py).
 
 ## Guidance object
 

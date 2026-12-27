@@ -22,7 +22,7 @@ Logbook defaults to a bounded recent window and is capped at 24 hours. Cursor pa
 
 ## Runtime requirement
 
-The tool is registered only when logbook runtime support is available.
+The tool is registered only when Recorder and Logbook runtime support are available.
 
 ## Source
 
