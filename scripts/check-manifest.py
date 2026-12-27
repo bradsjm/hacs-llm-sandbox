@@ -15,6 +15,12 @@ project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
 if not manifest["version"] == project["version"] == root["version"]:
     raise SystemExit("Version mismatch between manifest.json, pyproject.toml and uv.lock.")
 
+# Release Please starts at zero until the first release PR updates its manifest.
+released = json.loads(Path(".release-please-manifest.json").read_text())["."]
+# Reject a tag that disagrees with the version Home Assistant will install.
+if released not in ("0.0.0", manifest["version"]):
+    raise SystemExit("Release Please and Home Assistant versions differ.")
+
 # Home Assistant installs the manifest requirements, not the development dependencies.
 if sorted(manifest["requirements"]) != sorted(project["dependencies"]):
     raise SystemExit("Runtime requirements differ between manifest.json and pyproject.toml.")
