@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.4...v0.1.5) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency opentelemetry-api to v1.45.2 [security] ([#12](https://github.com/bradsjm/hacs-llm-sandbox/issues/12)) ([be69e65](https://github.com/bradsjm/hacs-llm-sandbox/commit/be69e65821dd3c07d6ad93c170eb3b8386b2c976))
+
 ## [0.1.4](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.3...v0.1.4) (2026-12-27)
 
 
