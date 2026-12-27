@@ -5,9 +5,10 @@ description: Where to find release history and what the current preview means.
 
 # Release Notes
 
-Assist Agent Sandbox is currently documented as an early `0.1.0` preview. Use the repository changelog as the source of truth for release history:
+Assist Agent Sandbox is experimental preview software. Use the repository changelog and GitHub Releases as the source of truth for release history:
 
 - [`CHANGELOG.md`](https://github.com/bradsjm/hacs-llm-sandbox/blob/main/CHANGELOG.md)
+- [GitHub Releases](https://github.com/bradsjm/hacs-llm-sandbox/releases)
 
 ## Preview guidance
 

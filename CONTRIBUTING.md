@@ -33,6 +33,17 @@ docker restart home-assistant
 - Keep README, translations, manifest metadata, scripts, and tests aligned with source changes.
 - Run `scripts/check` before submitting.
 
+## Commits and releases
+
+Use Conventional Commits for pull request titles. Pull requests squash-merge into `main`, and Release Please reads merged commit subjects to version and tag releases.
+
+- `fix:` and `fix(deps):` trigger a `patch` release.
+- `feat:` triggers a `minor` release.
+- `!` (for example, `feat!:`) or a `BREAKING CHANGE:` footer triggers a `major` release, including before `1.0.0`.
+- Plain `docs:` and `chore:` commits do not normally trigger a release.
+
+Release Please starts at `v0.1.0` and then creates automated GitHub Releases for HACS. This repository does not publish to PyPI, npm, or other external package registries.
+
 ## Dependency updates
 
 Renovate manages routine dependency updates on a weekly schedule (Monday UTC):

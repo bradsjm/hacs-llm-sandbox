@@ -20,8 +20,9 @@ Keep built-in Assist for everyday questions and device control. This custom inte
 agent combine current states with recorded history, Logbook activity, and Energy dashboard data. The agent can
 run short Python calculations locally, so you do not need to write a script for each question.
 
-**Experimental preview (0.1.0).** The sandbox is read-only by default. This guide describes `main`, including
-[unreleased changes](CHANGELOG.md) such as Energy queries. [Upgrading an existing installation?](#upgrading)
+**Experimental preview.** The sandbox is read-only by default. This guide describes the `main` branch. See
+[`CHANGELOG.md`](CHANGELOG.md) and [GitHub Releases](https://github.com/bradsjm/hacs-llm-sandbox/releases) for
+release history. [Upgrading an existing installation?](#upgrading)
 
 ## Install with HACS
 
