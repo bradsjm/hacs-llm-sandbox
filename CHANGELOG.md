@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.6...v0.1.7) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency pyasn1 to v0.6.5 [security] ([#9](https://github.com/bradsjm/hacs-llm-sandbox/issues/9)) ([123a82a](https://github.com/bradsjm/hacs-llm-sandbox/commit/123a82a553a79522963422f141eacc80dfa14af3))
+
 ## [0.1.6](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.5...v0.1.6) (2026-12-27)
 
 
