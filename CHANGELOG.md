@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.1...v0.1.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency certifi to v2026.10.18 [security] ([#10](https://github.com/bradsjm/hacs-llm-sandbox/issues/10)) ([8aa1481](https://github.com/bradsjm/hacs-llm-sandbox/commit/8aa1481d456baa0511687512ec99607346eeac48))
+
 ## [0.1.1](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.0...v0.1.1) (2026-12-27)
 
 
