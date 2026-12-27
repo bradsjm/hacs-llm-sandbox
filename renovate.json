@@ -1,6 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "enabledManagers": ["github-actions", "npm", "pep621", "pre-commit"],
+  "enabledManagers": [
+    "github-actions",
+    "homeassistant-manifest",
+    "npm",
+    "pep621",
+    "pre-commit"
+  ],
   "dependencyDashboard": {
     "enabled": true
   },
