@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.10...v0.1.11) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency webpack to v5.104.1 [security] ([#16](https://github.com/bradsjm/hacs-llm-sandbox/issues/16)) ([2ccaab3](https://github.com/bradsjm/hacs-llm-sandbox/commit/2ccaab384f5cb308fc1f6b56916964c61d19a45b))
+
 ## [0.1.10](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.9...v0.1.10) (2026-12-27)
 
 
