@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.5...v0.1.6) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency multidict to v6.9.1 [security] ([#18](https://github.com/bradsjm/hacs-llm-sandbox/issues/18)) ([7fc919f](https://github.com/bradsjm/hacs-llm-sandbox/commit/7fc919f135f7c73f6544e65ef2a526a825752015))
+
 ## [0.1.5](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.4...v0.1.5) (2026-12-27)
 
 
