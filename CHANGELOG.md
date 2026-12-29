@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.16](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.15...v0.1.16) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update pnpm to v12 ([#40](https://github.com/bradsjm/hacs-llm-sandbox/issues/40)) ([916ecbe](https://github.com/bradsjm/hacs-llm-sandbox/commit/916ecbe110b46815f6f091598591db7306b9feb3))
+
 ## [0.1.15](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.14...v0.1.15) (2026-12-29)
 
 
