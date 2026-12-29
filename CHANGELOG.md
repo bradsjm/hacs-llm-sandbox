@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.15](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.14...v0.1.15) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency typescript to v7 ([#39](https://github.com/bradsjm/hacs-llm-sandbox/issues/39)) ([3e007b2](https://github.com/bradsjm/hacs-llm-sandbox/commit/3e007b216ef90957a5b3cc9e6f988254313c6494))
+
 ## [0.1.14](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.13...v0.1.14) (2026-12-29)
 
 
