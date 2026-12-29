@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.14](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.13...v0.1.14) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency node to v26 ([#35](https://github.com/bradsjm/hacs-llm-sandbox/issues/35)) ([f358076](https://github.com/bradsjm/hacs-llm-sandbox/commit/f358076f6677f911bf3430bec0649a5ab2008d32))
+* **deps:** update dependency pydantic-ai-slim to v2.53.0 [security] ([#45](https://github.com/bradsjm/hacs-llm-sandbox/issues/45)) ([e77ad90](https://github.com/bradsjm/hacs-llm-sandbox/commit/e77ad90a36d94121755f1c1a11bf3405b10cbe9c))
+* **deps:** update dependency react to v19 ([#37](https://github.com/bradsjm/hacs-llm-sandbox/issues/37)) ([d0d2745](https://github.com/bradsjm/hacs-llm-sandbox/commit/d0d2745f74d6bfc2019780ada8285a308ce5869e))
+* **deps:** update home-assistant/actions digest to 9e9565e ([#41](https://github.com/bradsjm/hacs-llm-sandbox/issues/41)) ([47a1797](https://github.com/bradsjm/hacs-llm-sandbox/commit/47a1797877ab9dc846bfd2d506862ce7b2e6babd))
+* **deps:** update weekly dependencies ([#42](https://github.com/bradsjm/hacs-llm-sandbox/issues/42)) ([9ffd14e](https://github.com/bradsjm/hacs-llm-sandbox/commit/9ffd14ef938bb8a8d864a4162775da1c4d3b1230))
+
 ## [0.1.13](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.12...v0.1.13) (2026-12-29)
 
 
