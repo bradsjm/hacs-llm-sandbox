@@ -9,4 +9,4 @@ onlyBuiltDependencies:
   - core-js-pure
 
 overrides:
-  webpack: 5.104.1
+  webpack: 5.114.2
