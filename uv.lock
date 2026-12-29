@@ -1323,7 +1323,7 @@ wheels = [
 
 [[package]]
 name = "hacs-llm-sandbox"
-version = "0.1.11"
+version = "0.1.12"
 source = { virtual = "." }
 dependencies = [
     { name = "pydantic-monty" },
