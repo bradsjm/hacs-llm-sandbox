@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.13](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.12...v0.1.13) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency pydantic-ai-slim to v2.52.0 [security] ([#13](https://github.com/bradsjm/hacs-llm-sandbox/issues/13)) ([8b46a15](https://github.com/bradsjm/hacs-llm-sandbox/commit/8b46a15a1b7b0f55a41babbd22d9a27bbe968ec9))
+
 ## [0.1.12](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.11...v0.1.12) (2026-12-29)
 
 
