@@ -405,6 +405,7 @@ async def test_run_case_observes_native_stream_phases_without_leaking_payloads_o
         ("awaiting_model", None),
         ("thinking", None),
         ("thinking", None),
+        ("preparing_tool_call", "execute_home_code"),
         ("running_tool", "execute_home_code"),
         ("processing_tool_result", "execute_home_code"),
         ("responding", None),

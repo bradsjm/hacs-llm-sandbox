@@ -204,6 +204,7 @@ async def test_unjudged_run_keeps_the_existing_phase_order_and_timing(tmp_path: 
     assert [(event.phase, event.tool_name) for event in phases] == [
         ("queued", None),
         ("awaiting_model", None),
+        ("preparing_tool_call", "execute_home_code"),
         ("running_tool", "execute_home_code"),
         ("processing_tool_result", "execute_home_code"),
         ("responding", None),
