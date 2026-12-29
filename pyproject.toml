@@ -1,6 +1,6 @@
 [project]
 name = "hacs-llm-sandbox"
-version = "0.1.11"
+version = "0.1.12"
 description = "Home Assistant custom integration for LLM code execution in a Monty sandbox"
 readme = "README.md"
 topics = ["home-assistant", "llm", "monty"]

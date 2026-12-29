@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.12](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.11...v0.1.12) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency filelock to v4 [security] ([#17](https://github.com/bradsjm/hacs-llm-sandbox/issues/17)) ([e95e7f9](https://github.com/bradsjm/hacs-llm-sandbox/commit/e95e7f90dba264fc587c10c1373e87ca8ed63f14))
+
 ## [0.1.11](https://github.com/bradsjm/hacs-llm-sandbox/compare/v0.1.10...v0.1.11) (2026-12-27)
 
 
