@@ -2,7 +2,7 @@
 
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import json
 import time
 from typing import Any, cast
@@ -30,6 +30,7 @@ from custom_components.llm_sandbox.llm_api.tools.recorder import MAX_HISTORY_STA
 from custom_components.llm_sandbox.runtime import SandboxSettings
 from custom_components.llm_sandbox.snapshot.models import DEFAULT_SCOPE, HomeSnapshot, SafeAreaEntry, SnapshotIndexes
 from custom_components.llm_sandbox.types import ProposedAction
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.recorder import get_instance
 from homeassistant.core import Context, HomeAssistant, SupportsResponse
 from homeassistant.helpers import area_registry as ar
@@ -2058,11 +2059,28 @@ async def test_datetime_facade_values_serialize_stably(
         assert len(output) == 10
 
 
+@pytest.fixture(
+    params=[
+        pytest.param(("2026-12-31T23:59:59Z", date(2026, 12, 31)), id="before-utc-new-year"),
+        pytest.param(("2027-01-01T05:55:00Z", date(2026, 12, 31)), id="utc-new-year-only"),
+        pytest.param(("2027-01-01T08:00:00Z", date(2027, 1, 1)), id="pacific-new-year"),
+    ],
+)
+async def local_date(hass: HomeAssistant, freezer: FrozenDateTimeFactory, request: pytest.FixtureRequest) -> date:
+    """Freeze the snapshot clock across the UTC and Pacific New Year boundaries."""
+    expected: date
+    instant, expected = request.param
+    await hass.config.async_set_time_zone("US/Pacific")
+    freezer.move_to(instant)
+    return expected
+
+
 async def test_date_today_fields(
     hass: HomeAssistant,
     loaded_entry: MockConfigEntry,
+    local_date: date,
 ) -> None:
-    """date.today() exposes year, month, day, weekday fields."""
+    """date.today() exposes the local calendar fields."""
     code = """
 d = date.today()
 result = {
@@ -2070,31 +2088,31 @@ result = {
     "month": d.month,
     "day": d.day,
     "weekday": d.weekday,
-    "year_matches_snapshot": d.year == int(now[:4]),
 }
 """
     result = await _run_code(hass, loaded_entry, code)
     assert result["execution"]["status"] == "ok"
-    output = result["output"]
-    assert output["year_matches_snapshot"] is True
-    assert isinstance(output["month"], int)
-    assert isinstance(output["day"], int)
-    assert isinstance(output["weekday"], int)
+    assert result["output"] == {
+        "year": local_date.year,
+        "month": local_date.month,
+        "day": local_date.day,
+        "weekday": local_date.weekday(),
+    }
 
 
 @pytest.mark.parametrize(
     "code",
     [
         pytest.param(
-            "from datetime import datetime\nresult = datetime.now().isoformat()[:4] == now[:4]",
+            "from datetime import datetime\nresult = datetime.now().isoformat()[:10]",
             id="from-datetime-import",
         ),
         pytest.param(
-            "import datetime as dt\nresult = dt.datetime.now().year == int(now[:4])",
+            "import datetime as dt\nresult = dt.datetime.now().date().isoformat()",
             id="module-datetime-alias",
         ),
         pytest.param(
-            "from datetime import date as d\nresult = len(d.today().isoformat()) == 10",
+            "from datetime import date as d\nresult = d.today().isoformat()",
             id="from-date-alias",
         ),
     ],
@@ -2103,12 +2121,13 @@ async def test_datetime_imports_normalize_end_to_end(
     hass: HomeAssistant,
     loaded_entry: MockConfigEntry,
     code: str,
+    local_date: date,
 ) -> None:
-    """Supported datetime/date imports normalize to the sandbox facades end to end."""
+    """Supported datetime/date imports expose the local calendar date end to end."""
     result = await _run_code(hass, loaded_entry, code)
 
     assert result["execution"]["status"] == "ok"
-    assert result["output"] is True
+    assert result["output"] == local_date.isoformat()
 
 
 @pytest.mark.parametrize(
